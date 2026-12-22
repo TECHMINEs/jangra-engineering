@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{lang}}" data-page="{{page}}" data-field="{{field}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-{{boot}}'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" hreflang="en" href="https://techmines.github.io/jangra-engineering/{{path}}"><link rel="alternate" hreflang="hi" href="https://techmines.github.io/jangra-engineering/hi/{{path}}">
+<meta property="og:type" content="website"><meta property="og:title" content="{{title}}"><meta property="og:description" content="{{desc}}"><meta property="og:url" content="{{url}}"><meta property="og:image" content="https://techmines.github.io/jangra-engineering/assets/images/brand/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{assets}}assets/images/brand/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{{assets}}assets/images/brand/icon-180.png"><link rel="manifest" href="{{assets}}manifest.webmanifest">
+<link rel="preload" href="{{assets}}assets/fonts/khand-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>{{bootjs}}</script>
+{{css}}
+{{ld}}
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="m-a" viewBox="0 0 100 100"><path class="mk" d="M50 6 97 92H3Z"/><path class="ml" d="M44.500 45h11L69 82H57.600l-2.200-7H44.400l-2.200 7H31ZM50 56l-3.200 11h6.400Z" fill-rule="evenodd"/></symbol>
+<symbol id="m-b" viewBox="0 0 100 100"><path class="mk" d="M6 6H94V94H6Z"/><path class="ml" d="M30 22h25q18 0 18 14.500 0 9-8 12.500 11 3 11 13.500Q76 78 57 78H30ZM43 33v11.500h9q7.500 0 7.500-6T52 33ZM43 54.500V67h11q8 0 8-6.300 0-6.200-8-6.200Z" fill-rule="evenodd"/></symbol>
+<symbol id="m-c" viewBox="0 0 100 100"><circle class="mk" cx="50" cy="50" r="46"/><path class="ml" d="M75 59Q71 79 51 79 24 79 24 50.500 24 21 51 21q20 0 24 18.500l-13.500 2.500Q59 33 51 33q-13 0-13 17.500T51 67q8.500 0 11-10Z"/></symbol>
+<symbol id="m-e" viewBox="0 0 100 100"><path class="mk" d="M6 6H94V94H6Z"/><path class="ml" d="M84 15 38 46l14 5-37 35 44-26-14-6Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 4 11.600L20 21l1.300-1.300-5.400-5.500A6.500 6.500 0 0 0 10.500 4Zm0 2a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9Z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5.600 4.200 6.400 6.400 6.400-6.400 1.400 1.400-6.400 6.400 6.400 6.400-1.400 1.400-6.400-6.400-6.400 6.400-1.400-1.400 6.400-6.400-6.400-6.400Z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.500 5 20.500 12l-7 7-1.400-1.400 4.600-4.600H3.500v-2h13.200l-4.600-4.600Z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2.500 10 8 8 10.300A13 13 0 0 0 13.700 16L16 14l5.500 3-1 4q-.3 1-1.500 1Q11 22 6.500 17.500T2 5q0-1.200 1-1.500Z"/></symbol>
+</defs></svg>
+<header class="top">
+<a class="top-logo" href="{{root}}index.html" aria-label="Jangra Engineering Works, home">{{logo}}</a>
+<nav class="top-nav" id="nav" aria-label="Main">{{nav}}<a class="nav-contact" href="{{root}}contact.html">Contact</a></nav>
+<div class="top-tools">
+<button class="icon-b" data-open="search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+<a class="lang" href="{{switch}}" hreflang="{{lang2}}" lang="{{lang2}}" translate="no">{{lang2name}}</a>
+<button class="power" role="switch" aria-checked="true" aria-label="Lights"><span class="power-plate"><span class="power-rocker"></span></span></button>
+<a class="list-b" href="{{root}}contact.html" aria-label="Your enquiry list"><span>Enquiry</span><b data-count>0</b></a>
+<button class="sos" data-open="sos">Fire now?</button>
+<button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+</div>
+</header>
+<main id="main">
+{{body}}
+</main>
+<footer class="foot">
+<div class="foot-in">
+<div class="foot-mark"><img src="{{assets}}assets/images/brand/jangra-oval-black.svg" width="340" height="136" alt="Jangra" loading="lazy"><p>Jangra Engineering Works has made fire extinguishers in Anand Parbat, New Delhi, since 1965.</p></div>
+<div><h2>Products</h2><ul><li><a href="{{root}}products/abc-stored-pressure.html">ABC dry powder</a></li><li><a href="{{root}}products/dry-powder-cartridge.html">Dry powder, gas cartridge</a></li><li><a href="{{root}}products/water-cartridge.html">Water, gas cartridge</a></li><li><a href="{{root}}products/water-stored-pressure.html">Water, stored pressure</a></li><li><a href="{{root}}products/mechanical-foam.html">Mechanical foam</a></li><li><a href="{{root}}products/dry-powder-trolley.html">75 kg trolley</a></li><li><a href="{{root}}products/co2-cartridges.html">CO₂ gas cartridges</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="{{root}}find.html">Find the right one</a></li><li><a href="{{root}}practise.html">Practise on a fire</a></li><li><a href="{{root}}plan.html#count">Count how many you need</a></li><li><a href="{{root}}plan.html#draw">Draw your floor</a></li><li><a href="{{root}}service.html#dates">Work out service dates</a></li><li><a href="{{root}}guide.html#label">Read the label</a></li></ul></div>
+<div><h2>Visit</h2><address translate="no">{{address}}</address><p><a href="{{map}}" target="_blank" rel="noopener">Directions</a></p><p class="foot-gst">GSTIN <span translate="no">{{gstin}}</span></p><div data-contact-lines></div></div>
+</div>
+<p class="foot-note">The tools on this site follow IS 2190, the Indian code of practice for fire extinguishers. They help you plan; your fire officer has the final word.</p>
+</footer>
+<dialog class="sheet sos-box" id="sos" aria-labelledby="sos-t"><form method="dialog"><button class="icon-b x" aria-label="Close"><svg><use href="#i-close"/></svg></button></form>
+<h2 id="sos-t">Is something on fire now?</h2>
+<div class="sos-calls"><a href="tel:112"><b>112</b><span>All emergencies</span></a><a href="tel:101"><b>101</b><span>Fire brigade</span></a></div>
+<ol><li>Shout “Fire!” and get everyone out.</li><li>Call 112 or 101 from outside. Give the address first.</li><li>Fight the fire only if it is smaller than a waste bin, you have the right extinguisher, and your way out is behind you.</li><li>If it is not out in one extinguisher, leave. Close the door behind you.</li></ol>
+<p>Never use a lift. Stay low under smoke.</p></dialog>
+<dialog class="sheet search-box" id="search" aria-label="Search"><form method="dialog"><label class="search-f"><svg><use href="#i-search"/></svg><input type="search" placeholder="Search products, tools and answers" aria-label="Search" autocomplete="off"></label><button class="icon-b x" aria-label="Close"><svg><use href="#i-close"/></svg></button></form><ul class="search-r"></ul></dialog>
+<div class="toast" role="status" aria-live="polite"></div>
+<div class="torch" aria-hidden="true"></div>
+{{scripts}}
+</body>
+</html>

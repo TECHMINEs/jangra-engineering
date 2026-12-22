@@ -1,0 +1,19 @@
+<section class="p-top" data-id="{{id}}" data-show="{{show}}" data-unit="{{unit}}" data-kind="{{kind}}">
+<div class="p-stage" tabindex="0" role="group" aria-label="Drag to turn it around"><canvas aria-hidden="true"></canvas>{{pic}}
+<div class="p-tools"><button class="btn line-b" data-do="apart" aria-pressed="false" hidden>Take it apart</button><button class="btn line-b" data-do="xray" aria-pressed="false" hidden>See inside</button><button class="btn line-b" data-do="spray" hidden>Try the lever</button></div></div>
+<div class="p-info">
+<p class="p-back"><a href="{{root}}products.html">All products</a></p>
+<h1>{{name}}</h1><p class="p-type">{{type}}</p>
+<p class="lead">{{line}}</p>
+<div class="p-marks">{{marks}}</div>
+<p>{{about}}</p>
+<form class="p-buy"><fieldset class="pick"><legend>Size</legend>{{pick}}</fieldset>
+<div class="p-add"><label class="qty"><span class="skip-l">How many</span><button type="button" data-q="-1" aria-label="One fewer">−</button><input type="number" name="n" value="1" min="1" max="9999" inputmode="numeric"><button type="button" data-q="1" aria-label="One more">+</button></label><button class="btn red-b" type="submit">Add to enquiry</button></div></form>
+</div></section>
+
+<section class="p-facts"><div class="label p-specs"><h2>On the label</h2><table>{{specs}}</table></div>
+<div class="p-use"><h2>{{stephead}}</h2><ol class="steps">{{steps}}</ol></div></section>
+
+<section class="grey p-where"><div><h2>Keep it here</h2><ul class="ticks">{{where}}</ul></div><div><h2>Not here</h2><ul class="crosses">{{not}}</ul></div></section>
+
+<section class="p-more"><h2>Look at these too</h2><div class="pgrid">{{related}}</div></section>

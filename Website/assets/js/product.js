@@ -1,0 +1,21 @@
+import { $, $$, list, T } from './site.js';
+
+const top = $('.p-top'), { id, kind } = top.dataset, box = $('.p-stage'), form = $('.p-buy'), pic = $('.p-stage>img');
+const asked = new URLSearchParams(location.search).get('size'), wish = asked && $(`input[name=size][value="${CSS.escape(asked)}"]`); if (wish) wish.checked = true;
+const size = () => $('input[name=size]:checked').value, model = () => kind === 'spare' ? 1 : size();
+let view;
+const swapStill = () => { if (kind === 'spare') return; const u = `../`.repeat(document.documentElement.lang === 'hi' ? 2 : 1) + `assets/images/products/${id}-${size()}`; pic.srcset = `${u}-s.webp 1x, ${u}.webp 2x`; pic.src = u + '.webp'; };
+if (wish) swapStill();
+form.addEventListener('change', e => { if (e.target.name === 'size') view ? view.size(model()) : swapStill(); });
+form.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) form.n.value = Math.max(1, (+form.n.value || 1) + +b.dataset.q); });
+form.addEventListener('submit', e => { e.preventDefault(); list.add(id, size(), Math.max(1, Math.floor(+form.n.value) || 1)); });
+const start = () => import('./3d/viewer.js').then(m => m.viewer(box, id, model())).then(v => {
+  view = v; const [a, x, s] = $$('[data-do]');
+  if (v.has.apart) { a.hidden = x.hidden = s.hidden = false; }
+  const flip = (b, fn) => { b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on); }; };
+  flip(a, v.apart); flip(x, v.xray);
+  const down = () => v.squeeze(1), up = () => v.state.squeeze && v.squeeze(0);
+  s.addEventListener('pointerdown', down); s.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down(); } }); s.addEventListener('keyup', up); addEventListener('pointerup', up); addEventListener('pointercancel', up); s.addEventListener('blur', up); s.addEventListener('contextmenu', e => e.preventDefault());
+  $$('.p-tools .btn').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
+}).catch(e => console.error(e));
+document.readyState === 'complete' ? start() : addEventListener('load', start);

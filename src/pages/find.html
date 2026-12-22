@@ -1,0 +1,24 @@
+<!--
+title: Find the right extinguisher
+desc: Three questions, one answer: which Jangra Fire extinguisher suits your place, what size, and what never to use there.
+field: yellow
+js: find.js
+css: find.css
+-->
+<section class="find yellow">
+<div class="find-q">
+<h1>Three questions</h1>
+<form id="finder">
+<fieldset class="q1"><legend><b>1</b> What could burn there?</legend><p>Pick every one that applies.</p><div class="burnpick">
+<label><input type="checkbox" name="b" value="A"><span>{{mark:a}}<b>Wood, paper, cloth</b><small>Furniture, cartons, files, curtains</small></span></label>
+<label><input type="checkbox" name="b" value="B"><span>{{mark:b}}<b>Oil, petrol, paint</b><small>Diesel, thinner, solvents, grease</small></span></label>
+<label><input type="checkbox" name="b" value="C"><span>{{mark:c}}<b>Gas</b><small>LPG, piped gas, cylinders</small></span></label>
+<label><input type="checkbox" name="b" value="E"><span>{{mark:e}}<b>Live electrics</b><small>Panels, sockets, machines, inverters</small></span></label>
+<label><input type="checkbox" name="b" value="F"><span><i class="mark-f">F</i><b>Hot cooking oil</b><small>Kadhai, deep fryer, restaurant kitchen</small></span></label></div></fieldset>
+<fieldset><legend><b>2</b> What kind of place is it?</legend><div class="pick"><label><input type="radio" name="p" value="home"><span>Home</span></label><label><input type="radio" name="p" value="office" checked><span>Office or shop</span></label><label><input type="radio" name="p" value="public"><span>School, hotel, hospital</span></label><label><input type="radio" name="p" value="works"><span>Workshop or factory</span></label><label><input type="radio" name="p" value="vehicle"><span>Vehicle</span></label></div></fieldset>
+<fieldset><legend><b>3</b> Who will pick it up?</legend><div class="pick"><label><input type="radio" name="w" value="any" checked><span>Anyone nearby</span></label><label><input type="radio" name="w" value="light"><span>Someone who needs a light one</span></label><label><input type="radio" name="w" value="trained"><span>Trained staff</span></label></div></fieldset>
+</form></div>
+<div class="find-a" aria-live="polite"></div>
+</section>
+<section class="never"><div class="head-row"><h2>Never, ever</h2><p class="lead">Four mistakes that turn a small fire into a big one.</p></div>
+<ul class="nevers"><li><b>Water on burning oil</b><span>It sinks, boils and throws the burning oil across the room.</span></li><li><b>Water or foam on live electrics</b><span>Both carry current back to your hands.</span></li><li><b>A jet straight into hot oil</b><span>The force splashes it. Cover the pan and turn off the heat.</span></li><li><b>Staying for a second try</b><span>If one extinguisher does not do it, leave and shut the door.</span></li></ul></section>

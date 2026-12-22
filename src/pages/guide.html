@@ -1,0 +1,32 @@
+<!--
+title: Fire guide
+desc: What the letters A, B, C, E and F mean, which extinguisher works on what, how to read the label, and answers to the questions people ask.
+field: orange
+js: guide.js
+css: guide.css
+-->
+<section class="tri orange"><div class="tri-l"><h1>Fire needs three things</h1><p class="lead">Heat, fuel and air. Take away any one and it goes out. Try it.</p>
+<div class="tri-b" role="group" aria-label="Take one away"><button class="btn" data-side="heat" aria-pressed="false">Take away the heat</button><button class="btn" data-side="fuel" aria-pressed="false">Take away the fuel</button><button class="btn" data-side="air" aria-pressed="false">Take away the air</button></div><p class="tri-s" role="status"></p></div>
+<svg class="tri-g" viewBox="0 0 640 580" aria-hidden="true"><g class="flame"><path class="f1" fill="#d6200f"/><path class="f2" fill="#ffde00"/><path class="f3" fill="#fff"/></g>
+<g class="side s-heat"><path d="M320 14 62 460l46 26L320 118Z"/><text transform="translate(176 312) rotate(-60)">Heat</text></g><g class="side s-air"><path d="M320 14 578 460l-46 26L320 118Z"/><text transform="translate(466 312) rotate(60)">Air</text></g><g class="side s-fuel"><path d="M62 470h516l31 56H31Z"/><text x="320" y="513">Fuel</text></g></svg></section>
+<section class="works-on" id="classes" data-edge="cloud"><div class="head-row"><h2>What works on what</h2><p class="lead">The letter tells you what is burning. Point at a row or a column.</p></div>
+<div class="scroll"><table class="mx"><thead><tr><th></th><th>Water</th><th>Foam</th><th>BC powder</th><th>ABC powder</th><th>Wet chemical</th></tr></thead><tbody>
+<tr><th scope="row">{{mark:a}}<span>Wood, paper, cloth</span></th><td data-v="y">Yes</td><td data-v="y">Yes</td><td data-v="o">No use</td><td data-v="y">Yes</td><td data-v="y">Yes</td></tr>
+<tr><th scope="row">{{mark:b}}<span>Oil, petrol, paint</span></th><td data-v="n">Danger</td><td data-v="y">Yes</td><td data-v="y">Yes</td><td data-v="y">Yes</td><td data-v="o">No use</td></tr>
+<tr><th scope="row">{{mark:c}}<span>Gas under pressure</span></th><td data-v="o">No use</td><td data-v="o">No use</td><td data-v="y">Yes</td><td data-v="y">Yes</td><td data-v="o">No use</td></tr>
+<tr><th scope="row">{{mark:e}}<span>Live electrics</span></th><td data-v="n">Danger</td><td data-v="n">Danger</td><td data-v="y">Yes</td><td data-v="y">Yes</td><td data-v="n">Danger</td></tr>
+<tr><th scope="row"><i class="mark-f">F</i><span>Hot cooking oil</span></th><td data-v="n">Danger</td><td data-v="n">Danger</td><td data-v="o">No use</td><td data-v="o">No use</td><td data-v="y">Yes</td></tr></tbody></table></div>
+<p class="after">Check the letters on a powder extinguisher: only ABC powder is meant for wood and paper. Class D, burning metal, needs a special powder. Electrical fires have no letter of their own in India: once the power is off, treat what is left as A or B. We do not make a wet chemical type.</p></section>
+<section class="read grey" id="label" data-edge="shapes"><div class="head-row"><h2>Read the label</h2><p class="lead">This is the one we print. Move the glass over it, or tap a line to be taken there.</p></div>
+<div class="lens-w"><canvas class="lab" role="img" aria-label="The Jangra Fire ABC powder label"></canvas><div class="lens" aria-hidden="true"><canvas></canvas></div></div>
+<ol class="lab-l"><li><button data-x=".5" data-y=".25"><b>What it is for</b><span>The letters in the triangle, square and circle, and the bolt for electrics.</span></button></li><li><button data-x=".5" data-y=".74"><b>How to use it</b><span>Four pictures, so nobody has to stop and read.</span></button></li><li><button data-x=".09" data-y=".5"><b>What is inside</b><span>The powder, the gas and how much of each.</span></button></li><li><button data-x=".91" data-y=".5"><b>Who made it</b><span>The maker’s name, for when it needs a refill.</span></button></li></ol></section>
+<section class="faq yellow" data-edge="flame"><h2>People ask</h2><div class="qs">
+<details class="q"><summary>Which one should I keep at home?</summary><p>An ABC powder extinguisher of 2 or 4 kg covers most of a home. Hang it by the kitchen door, not next to the stove, and keep a tight lid by the pan for burning oil.</p></details>
+<details class="q"><summary>And in the car?</summary><p>A 1 or 2 kg ABC powder extinguisher in a bracket you can reach from the driver’s seat. Not loose in the boot.</p></details>
+<details class="q"><summary>How long does one last when I spray it?</summary><p>Seconds, not minutes. A small one is empty in about ten seconds and a 5 kg one in well under half a minute. Aim first, then squeeze.</p></details>
+<details class="q"><summary>I used it for one second. Does it need a refill?</summary><p>Yes. Once the valve has opened, powder can sit in the seal and let the gas leak out slowly. Refill it straight away.</p></details>
+<details class="q"><summary>The needle is in the red. Is it still safe?</summary><p>It is safe to stand near but it may not work. On the left, the gas has leaked. On the right, the pressure is too high. Either way, have it serviced now.</p></details>
+<details class="q"><summary>Why is there no needle on mine?</summary><p>It is probably a gas cartridge type. Nothing is under pressure until you strike the knob, so there is nothing for a gauge to show. The cartridge is weighed at each service instead.</p></details>
+<details class="q"><summary>Is the powder harmful?</summary><p>It is not poisonous, but it irritates the eyes and throat and gets everywhere. Open the windows, then vacuum it up. Clean electronics soon, because it can corrode them.</p></details>
+<details class="q"><summary>When should I not fight a fire?</summary><p>When it is bigger than a waste bin, when the room is filling with smoke, when it is between you and the door, or when you are not sure what is burning. Leave, shut the door and call 112.</p></details></div>
+<div class="btns"><a class="btn red-b" href="{{root}}practise.html">Practise on a fire</a></div></section>

@@ -1,0 +1,40 @@
+# Jangra Engineering Works
+
+Website for Jangra Engineering Works, maker of Jangra Fire extinguishers in Anand Parbat, New Delhi, since 1965.
+
+Live: https://techmines.github.io/jangra-engineering/
+
+## What is in it
+
+- **Home**: one continuous scroll. The same 3D extinguisher travels through every scene, and it works: pull the pin and put the fire out, or hold anywhere empty to spray.
+- **Products**: the range on a moving conveyor, with filters and side by side comparison. Each product page has a 3D model to turn, take apart and see through.
+- **Find yours**: three questions, one answer.
+- **Practise**: six fires, each with a right and a wrong way to handle it.
+- **Plan a building**: a floor by floor count to IS 2190, and a floor plan that shows the walk to the nearest extinguisher.
+- **Servicing**: refill, pressure test and retirement dates, a calendar file, and a list kept on the visitor's own device.
+- **Fire guide**: the fire triangle, what works on what, the label under a magnifying glass, and common questions.
+- **Contact**: an enquiry list that turns into a ready message.
+
+It is a static site with no trackers, no cookies and no server. Nothing a visitor types leaves their device.
+
+## Working on it
+
+```
+python3 build.py              # src/ -> Website/
+python3 build.py --missing    # phrases still without Hindi
+python3 serve.py 5800         # preview at http://localhost:5800
+```
+
+| Where | What |
+| --- | --- |
+| `src/pages/` | One file per page |
+| `src/products.json` | The products: sizes, specifications, uses |
+| `src/contact.json` | Phone, WhatsApp, email, address |
+| `src/hi.json` | Hindi, phrase by phrase |
+| `Website/assets/js/world.js` | The moving backdrop that burns, foams and pours between sections |
+| `Website/assets/js/3d/` | The extinguisher models and the home page film |
+| `tools/` | Makes the logo files and product pictures |
+
+Every push to `main` publishes `Website/` to GitHub Pages.
+
+The product pictures are 3D renderings, modelled on the firm's own photographs. Planning and service figures follow IS 2190. Built with [three.js](https://threejs.org) (MIT) and the typefaces Khand and Hind (SIL Open Font License).

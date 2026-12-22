@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://techmines.github.io/jangra-engineering/sitemap.xml

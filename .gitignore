@@ -1,0 +1,7 @@
+Source material/
+node_modules/
+__pycache__/
+.DS_Store
+.env*
+*.log
+*.zip

@@ -1,0 +1,19 @@
+<!--
+title: The Jangra Fire range
+desc: Every extinguisher Jangra Engineering Works makes: ABC powder, dry powder, water, foam and a 75 kg trolley, with sizes, reach and running time.
+field: yellow
+js: products.js
+css: products.css
+-->
+<section class="line yellow">
+<h1>The range</h1>
+<div class="line-in" role="group" aria-label="The range"><svg class="rail" aria-hidden="true"><path class="rail-a"/><path class="rail-b"/><path class="rail-c"/></svg>
+<div class="hangers">{{cards}}</div></div>
+<div class="filters" role="group" aria-label="Show only">
+<fieldset class="pick"><legend>What could burn</legend><label><input type="radio" name="c" value="" checked><span>Anything</span></label><label><input type="radio" name="c" value="A"><span>{{mark:a}}Wood, paper</span></label><label><input type="radio" name="c" value="B"><span>{{mark:b}}Oil, petrol</span></label><label><input type="radio" name="c" value="C"><span>{{mark:c}}Gas</span></label><label><input type="radio" name="c" value="E"><span>{{mark:e}}Electrics</span></label></fieldset>
+<fieldset class="pick"><legend>How it is driven</legend><label><input type="radio" name="g" value="" checked><span>Either</span></label><label><input type="radio" name="g" value="gauge"><span>Pressure gauge</span></label><label><input type="radio" name="g" value="cartridge"><span>Gas cartridge</span></label></fieldset>
+<p class="shelf-n" role="status"></p></div>
+</section>
+<section class="gauge-or black on-dark"><div class="head-row"><h2>Gauge or cartridge?</h2><p class="lead">Both put out the same fires. They differ in how you look after them.</p></div>
+<div class="two"><div>{{pic:abc-stored-pressure:big}}<h3>Stored pressure, with a gauge</h3><p>One look tells you it is ready. One squeeze starts it and letting go stops it. Best for offices, homes, shops and vehicles.</p><p>If the seal leaks, the needle falls and it must be recharged with nitrogen.</p></div><div>{{pic:dry-powder-cartridge:big}}<h3>Gas cartridge, with a knob</h3><p>Nothing is under pressure until you strike the knob, so nothing can leak away on the wall. Best for factories and workshops with their own maintenance.</p><p>There is no gauge, so the cartridge has to be weighed at every service.</p></div></div>
+<div class="btns"><a class="btn yellow-b" href="{{root}}find.html">Answer three questions and get one answer</a></div></section>
