@@ -18,3 +18,4 @@
 .dk.nudge .dk-c:first-child:not(.run,.gone){animation:dk-n 1.5s .5s var(--ease) 1}@keyframes dk-n{25%{transform:translateX(46px) rotate(4deg)}62%{transform:translateX(-46px) rotate(-4deg)}}
 @media(max-width:820px){.dks{grid-template-columns:minmax(0,1fr);gap:26px}.dk{height:430px}.dk-r{width:min(100% - 14px,430px)}.dk-dots{margin-top:18px}}@media(max-height:500px) and (orientation:landscape){.dks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(prefers-reduced-motion:reduce){.dk.nudge .dk-c{animation:none!important}}
 .dk-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:560px) and (orientation:portrait){.g-intro{bottom:0}.g-hint{position:absolute;left:0;right:0;bottom:clamp(24px,8%,80px);margin:0}}

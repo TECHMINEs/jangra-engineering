@@ -181,5 +181,7 @@
 "Replace it": "नया लें",
 "Yearly service": "सालाना सर्विस",
 "Refill": "रिफिल",
-"Pressure test": "प्रेशर टेस्ट"
+"Pressure test": "प्रेशर टेस्ट",
+"This is the one we print. Tap a line below it to be taken there.": "यही लेबल हम छापते हैं। नीचे की किसी लाइन पर टैप करें, वह जगह दिख जाएगी।",
+"The letter tells you what is burning. Green works. Red is dangerous.": "अक्षर बताता है कि क्या जल रहा है। हरा काम करता है, लाल खतरनाक है।"
 }
