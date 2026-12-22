@@ -16,4 +16,4 @@ function draw() {
 function fit() { const i = $('.a4-in'); for (let z = 1; z > .6; z -= .02) { i.style.setProperty('--z', z); if (i.scrollHeight <= i.clientHeight + 1) break; } }
 const kept = store.get('notice', null); if (kept) { F.forEach(k => { if (kept[k]) form[k].value = kept[k]; }); if (kept.l) form.l.value = kept.l; } else if (lang === 'hi') form.l.value = 'both';
 form.addEventListener('input', () => { draw(); store.set('notice', { ...Object.fromEntries(F.map(k => [k, form[k].value])), l: form.l.value }); }); form.addEventListener('submit', e => { e.preventDefault(); print(); });
-document.fonts.load('700 20px Khand').then(draw); draw(); new ResizeObserver(fit).observe(page);
+document.fonts.load('700 20px Khand').then(draw); draw(); new ResizeObserver(fit).observe(page); document.fonts.addEventListener('loadingdone', fit);

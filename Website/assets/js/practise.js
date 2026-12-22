@@ -113,4 +113,4 @@ const release = () => { if (!s.spray) return; s.spray = false; sound.spray(false
   pick.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); });
   addEventListener('keydown', e => { if (mode === 'choose' && /^[1-5]$/.test(e.key) && !$('dialog[open]')) choose(Object.keys(DO)[e.key - 1]); });
   setTimeout(() => { get('water'); get('foam'); }, 600); window.practise = { get mode() { return mode; }, choose, press, release };
-})().catch(e => { console.error(e); tell(T('This needs 3D graphics'), T('Your browser cannot show the practice fires. The four moves below still hold.')); });
+})().catch(e => { console.error(e); $('.g-intro .btns').remove(); $('.g-hint').textContent = T('Your browser cannot show the practice fires. The four moves below still hold.'); });

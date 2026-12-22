@@ -1,5 +1,5 @@
 // A bare red cylinder, and the firm's own label to wrap round it.
-import { $, T, sound, still } from './site.js';
+import { $, T, sound, still, product, picOf } from './site.js';
 const box = $('.ab-stage'), range = $('input', box), say = $('.ab-say');
 import('./3d/stage.js').then(async ({ THREE, make, Stage, fonts, damp, clamp, shadow }) => {
   await fonts(); const { wrapLabel } = await import('./labels.js'), stage = new Stage($('canvas', box)), { scene, camera } = stage, rig = new THREE.Group(), x = make('abc-stored-pressure', 5); scene.add(rig); rig.add(x.root, shadow(4.4, 2.4));
@@ -14,4 +14,4 @@ import('./3d/stage.js').then(async ({ THREE, make, Stage, fonts, damp, clamp, sh
   box.addEventListener('pointerdown', e => { if (e.target === range || e.button) return; id = e.pointerId; px = e.clientX; own = true; stage.kick(); }); addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - px; px = e.clientX; if (s.done) { s.vy = dx * .009; s.ry += s.vy; s.free = s.ry; } else { s.want = clamp(s.want + Math.abs(dx) / stage.w * 1.5); range.value = s.want * 100; } stage.kick(); }, { passive: true }); const up = e => { if (e.pointerId === id) { id = null; if (s.want > .8) { s.want = 1; range.value = 100; } stage.kick(); } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
   // If nobody touches it, it does it once by itself.
   setTimeout(() => { if (!own) { s.want = 1; range.value = 100; stage.kick(); } }, 5200);
-}).catch(e => { console.error(e); say.hidden = range.hidden = true; });
+}).catch(e => { console.error(e); say.hidden = range.hidden = true; const p = product('abc-stored-pressure'); box.insertAdjacentHTML('beforeend', `<img class="ab-still" src="${picOf(p, 5)}" alt="">`); });
