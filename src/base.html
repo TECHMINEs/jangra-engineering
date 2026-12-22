@@ -13,6 +13,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="{{title}}"><meta property="og:description" content="{{desc}}"><meta property="og:url" content="{{url}}"><meta property="og:image" content="https://techmines.github.io/jangra-engineering/assets/images/brand/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{assets}}assets/images/brand/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{{assets}}assets/images/brand/icon-180.png"><link rel="manifest" href="{{assets}}manifest.webmanifest">
 <link rel="preload" href="{{assets}}assets/fonts/khand-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#main" blocking="render">
 <script>{{bootjs}}</script>
 {{css}}
 {{ld}}
@@ -25,6 +26,7 @@
 <symbol id="m-c" viewBox="0 0 100 100"><circle class="mk" cx="50" cy="50" r="46"/><path class="ml" d="M75 59Q71 79 51 79 24 79 24 50.500 24 21 51 21q20 0 24 18.500l-13.500 2.500Q59 33 51 33q-13 0-13 17.500T51 67q8.500 0 11-10Z"/></symbol>
 <symbol id="m-e" viewBox="0 0 100 100"><path class="mk" d="M6 6H94V94H6Z"/><path class="ml" d="M84 15 38 46l14 5-37 35 44-26-14-6Z"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 4 11.600L20 21l1.300-1.300-5.400-5.500A6.500 6.500 0 0 0 10.500 4Zm0 2a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9Z"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="w" d="M15.5 8.2q3 3.800 0 7.6l1.5 1.2q4.2-5 0-10ZM18.6 5.7q5 6.3 0 12.6l1.5 1.2q6.2-7.5 0-15Z"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m5.600 4.200 6.400 6.400 6.400-6.400 1.400 1.400-6.400 6.400 6.400 6.400-1.400 1.400-6.400-6.400-6.400 6.400-1.400-1.400 6.400-6.400-6.400-6.400Z"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.500 5 20.500 12l-7 7-1.400-1.400 4.600-4.600H3.500v-2h13.200l-4.600-4.600Z"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2.500 10 8 8 10.300A13 13 0 0 0 13.700 16L16 14l5.500 3-1 4q-.3 1-1.500 1Q11 22 6.500 17.500T2 5q0-1.200 1-1.500Z"/></symbol>
@@ -35,6 +37,7 @@
 <div class="top-tools">
 <button class="icon-b" data-open="search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
 <a class="lang" href="{{switch}}" hreflang="{{lang2}}" lang="{{lang2}}" translate="no">{{lang2name}}</a>
+<button class="icon-b snd" aria-pressed="true" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
 <button class="power" role="switch" aria-checked="true" aria-label="Lights"><span class="power-plate"><span class="power-rocker"></span></span></button>
 <a class="list-b" href="{{root}}contact.html"><span>Enquiry</span><b data-count>0</b></a>
 <button class="sos" data-open="sos">Fire now?</button>
@@ -51,6 +54,7 @@
 <div><h2>Tools</h2><ul><li><a href="{{root}}find.html">Find the right one</a></li><li><a href="{{root}}practise.html">Practise on a fire</a></li><li><a href="{{root}}plan.html#count">Count how many you need</a></li><li><a href="{{root}}plan.html#draw">Draw your floor</a></li><li><a href="{{root}}service.html#dates">Work out service dates</a></li><li><a href="{{root}}guide.html#label">Read the label</a></li></ul></div>
 <div><h2>Visit</h2><address translate="no">{{address}}</address><p><a href="{{map}}" target="_blank" rel="noopener">Directions</a></p><p class="foot-gst">GSTIN <span translate="no">{{gstin}}</span></p><div data-contact-lines></div></div>
 </div>
+<p class="foot-set"><button class="foot-snd snd" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Sound</span></button></p>
 <p class="foot-note">The tools on this site follow IS 2190, the Indian code of practice for fire extinguishers. They help you plan; your fire officer has the final word.</p>
 </footer>
 <dialog class="sheet sos-box" id="sos" aria-labelledby="sos-t"><form method="dialog"><button class="icon-b x" aria-label="Close"><svg><use href="#i-close"/></svg></button></form>

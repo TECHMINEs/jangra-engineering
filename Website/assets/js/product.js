@@ -1,4 +1,4 @@
-import { $, $$, list, T } from './site.js';
+import { $, $$, list, T, whenNear } from './site.js';
 
 const top = $('.p-top'), { id, kind } = top.dataset, box = $('.p-stage'), form = $('.p-buy'), pic = $('.p-stage>img');
 const asked = new URLSearchParams(location.search).get('size'), wish = asked && $(`input[name=size][value="${CSS.escape(asked)}"]`); if (wish) wish.checked = true;
@@ -19,3 +19,4 @@ const start = () => import('./3d/viewer.js').then(m => m.viewer(box, id, model()
   $$('.p-tools .btn').forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
 }).catch(e => console.error(e));
 document.readyState === 'complete' ? start() : addEventListener('load', start);
+if ($('.p-reach')) whenNear($('.p-reach'), () => import('./reach.js').then(m => m.reach(id, size, form)));

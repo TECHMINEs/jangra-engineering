@@ -67,6 +67,12 @@ export const sound = {
   },
 };
 addEventListener('pagehide', () => sound.spray(false));
+const snd = $$('.snd'), showSound = () => snd.forEach(b => b.setAttribute('aria-pressed', sound.on)); showSound(); snd.forEach(b => { b.onclick = () => { sound.toggle(); showSound(); sound.click(1400, .04); }; });
+
+/* The next page opens through one of the label shapes, from where you pressed. Fetching starts as the pointer arrives. */
+const inside = a => a && a.origin === location.origin && !a.target && a.pathname !== location.pathname, got = new Set();
+addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!inside(a) || e.metaKey || e.ctrlKey || e.shiftKey || still) return; const r = a.getBoundingClientRect(), n = (store.get('shape', 0) + 1) % 3; store.set('shape', n); try { sessionStorage.setItem('jangra-vt', ['abc'[n], Math.round(e.clientX || r.left + r.width / 2), Math.round(e.clientY || r.top + r.height / 2)]); } catch { } });
+addEventListener('pointerover', e => { const a = e.target.closest?.('a[href]'); if (!inside(a) || got.has(a.pathname) || navigator.connection?.saveData) return; got.add(a.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.append(l); });
 
 /* Dialogs */
 document.addEventListener('click', e => {

@@ -1,5 +1,4 @@
 /* Jangra Engineering Works. The look comes from the firm's own printed label: yellow sheet, black rules, red enamel, blue marks. */
-@view-transition{navigation:auto}
 :root{
   --yellow:#ffde00;--red:#d6200f;--red-d:#a91408;--orange:#ff8a00;--blue:#0a3f8f;--ink:#14120f;--paper:#fff;--grey:#eceeef;--mid:#5b5a57;--line:#14120f;--soft:#d3d6d8;
   --on-yellow:#14120f;--on-red:#fff;--on-blue:#fff;--mk:#0a3f8f;--ml:#fff;--card:#fff;
@@ -30,7 +29,7 @@ section{padding:var(--gap) var(--pad);position:relative}
 
 /* The moving backdrop paints the colours, so sections let it through */
 .world{position:fixed;left:0;top:0;width:100%;max-width:none;height:100lvh;z-index:-1;pointer-events:none}
-.worldly body,.worldly main>section:is(.yellow,.red,.blue,.grey,.black,.orange),.worldly body>.foot{background:none}
+.worldly body,.worldly main>section:is(.yellow,.red,.blue,.grey,.black,.orange),.worldly body>.foot{background:none;transition:color .6s}
 .worldly .top{background:var(--bar-bg,var(--paper));color:var(--bar-fg,var(--ink));border-color:transparent;transition:background .35s,color .35s}.worldly .top .burger i{background:currentColor}.worldly .top .list-b:not(.has) b{background:var(--bar-fg);color:var(--bar-bg)}.worldly .top .icon-b:hover{background:#0002}.worldly .top-nav a:hover{border-color:currentColor}.worldly .top-nav a[aria-current]{border-color:currentColor}
 .worldly .top.on-red .sos{background:#fff;color:#d6200f}
 .worldly.menu-open .top{background:var(--yellow);color:var(--on-yellow);--bar-fg:var(--on-yellow);--bar-bg:var(--yellow)}
@@ -125,12 +124,18 @@ textarea{min-height:120px;resize:vertical}input[type=range]{width:100%;height:36
 .foot-note{border-top:1px solid #fff3;margin-top:44px;padding-top:20px;font-size:.95rem;opacity:.8;max-width:none}
 @media(max-width:900px){.foot-in{grid-template-columns:1fr 1fr}.foot-mark{grid-column:1/-1}}@media(max-width:440px){.foot-in{grid-template-columns:1fr}}
 
+.snd{position:relative}.snd .w{transition:opacity .2s,transform .2s}.snd[aria-pressed=false] .w{opacity:0;transform:translateX(-4px)}.snd::after{content:"";position:absolute;left:9px;top:21px;width:27px;height:3px;background:currentColor;transform:rotate(45deg) scaleX(0);transition:transform .2s}.snd[aria-pressed=false]::after{transform:rotate(45deg)}.foot-snd{display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 1.2rem/1 var(--head)}.foot-snd svg{width:24px;height:24px;fill:currentColor}.foot-snd::after{left:-2px;top:20px}@media(max-width:1240px){.top .snd{display:none}}
+
 /* Compare tray */
 .tray{position:fixed;inset:auto 0 0;z-index:35;background:var(--ink);color:var(--paper);padding:12px var(--pad);display:flex;align-items:center;gap:16px;transform:translateY(110%);transition:transform .4s var(--ease);font:600 1.2rem/1.1 var(--head)}.tray.show{transform:none}.tray .btn{min-height:44px;font-size:1.15rem;margin-left:auto}
 .compare{width:min(1100px,calc(100vw - 28px))}.compare table{width:100%;border-collapse:collapse;margin-top:20px;min-width:560px}.compare .scroll{overflow-x:auto}.compare th,.compare td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--soft);vertical-align:top;line-height:1.4}.compare thead th{font:700 1.5rem/1 var(--head);border-bottom:3px solid var(--line)}.compare thead img{height:150px;width:auto;margin-bottom:10px}.compare tbody th{font-weight:600;width:19%}
 
 /* Motion: things settle into place as they arrive */
 @media(prefers-reduced-motion:no-preference){.js .rise{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .8s var(--ease)}.js .rise.in{opacity:1;transform:none}
-::view-transition-old(root){animation:.22s ease both out}::view-transition-new(root){animation:.38s var(--ease) both in}@keyframes out{to{opacity:0}}@keyframes in{from{opacity:0;transform:translateY(14px)}}}
+::view-transition-old(root){animation:.22s ease both out}::view-transition-new(root){animation:.38s var(--ease) both in}[data-vt]::view-transition-old(root){animation:sink .8s cubic-bezier(.6,0,.2,1) both;mix-blend-mode:normal}[data-vt]::view-transition-new(root){animation:.8s cubic-bezier(.62,0,.2,1) both;mix-blend-mode:normal}
+[data-vt=a]::view-transition-new(root){animation-name:open-a}[data-vt=b]::view-transition-new(root){animation-name:open-b}[data-vt=c]::view-transition-new(root){animation-name:open-c}@keyframes sink{to{transform:scale(1.06);filter:brightness(.72)}}
+@keyframes open-a{from{clip-path:polygon(var(--vx) var(--vy),var(--vx) var(--vy),var(--vx) var(--vy))}to{clip-path:polygon(var(--vx) calc(var(--vy) - 330vmax),calc(var(--vx) + 286vmax) calc(var(--vy) + 165vmax),calc(var(--vx) - 286vmax) calc(var(--vy) + 165vmax))}}
+@keyframes open-b{from{clip-path:polygon(var(--vx) var(--vy),var(--vx) var(--vy),var(--vx) var(--vy),var(--vx) var(--vy))}to{clip-path:polygon(calc(var(--vx) - 130vmax) calc(var(--vy) - 130vmax),calc(var(--vx) + 130vmax) calc(var(--vy) - 130vmax),calc(var(--vx) + 130vmax) calc(var(--vy) + 130vmax),calc(var(--vx) - 130vmax) calc(var(--vy) + 130vmax))}}
+@keyframes open-c{from{clip-path:circle(0 at var(--vx) var(--vy))}to{clip-path:circle(145vmax at var(--vx) var(--vy))}}@keyframes out{to{opacity:0}}@keyframes in{from{opacity:0;transform:translateY(14px)}}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}::view-transition-group(*){animation:none!important}}
 @media print{.top,.foot,.tray,.torch,.toast{display:none!important}body{background:#fff;color:#000}section{padding:16px 0}}
