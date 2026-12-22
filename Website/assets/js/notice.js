@@ -1,6 +1,8 @@
 // A fire notice for the wall, filled in as you type and printed on one A4 sheet.
 import { $, esc, store, lang } from './site.js';
 import { howStrip } from './labels.js';
+import { pictures } from './picto.js';
+pictures($('.spots'), ['eye', 'wait', 'date']);
 const form = $('.nt-f'), page = $('.a4'), logo = $('.top-logo svg').outerHTML, F = ['p', 'a', 'm', 't', 'w', 'n'];
 const SAY = {
   en: { h: 'In case of fire', s: ['Shout “Fire!” and get everyone out. Do not use the lift.', 'Call 112 or 101. Say:', 'Fight the fire only if it is smaller than a waste bin and the way out is behind you.', 'Close the doors behind you. Meet at:'], how: 'This extinguisher', ps: ['Check the needle is in the green', 'Hold upright, pull the pin, squeeze', 'Aim at the base of the fire', 'Sweep from side to side'], pc: ['Remove the clip, strike the knob', 'Hold upright, open the nozzle', 'Aim at the base and sweep'], not: { w: 'Never on electrical equipment, oil or petrol.', f: 'Never on electrical equipment.', ps: 'Never on burning cooking oil. Turn off the gas and cover the pan.', pc: 'Never on burning cooking oil. Turn off the gas and cover the pan.' }, who: 'In charge' },

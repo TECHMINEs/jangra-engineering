@@ -81,7 +81,7 @@ def product_page(p):
     if spare: body = re.sub(r'<section class="blue on-dark p-reach".*?</section>\n', '', body, flags=re.S)
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{p["name"]} ({p["type"].lower()})', 'description': p['line'], 'image': f'{URL}assets/images/products/{still(p)}.webp',
           'brand': {'@type': 'Brand', 'name': 'Jangra Fire'}, 'manufacturer': {'@type': 'Organization', 'name': 'Jangra Engineering Works'}}
-    return dict(title=f'{p["name"]} extinguisher, {p["type"].lower()}' if not spare else p['name'], desc=p['line'] + ' ' + p['about'].split('. ')[0] + '.', field='white', js='product.js', css='product.css', ld=ld), body
+    return dict(title=f'{p["name"]} extinguisher, {p["type"].lower()}' if not spare else p['name'], desc=p['line'] + ' ' + p['about'].split('. ')[0] + '.', field='white', js='product.js', css='product.css,picto.css', ld=ld), body
 
 
 NAV = [('products.html', 'Products'), ('find.html', 'Find yours'), ('practise.html', 'Practise'), ('plan.html', 'Plan a building'), ('service.html', 'Servicing'), ('guide.html', 'Fire guide'), ('about.html', 'About')]

@@ -1,4 +1,6 @@
 import { $, $$, T, esc, store, list, sound, still, toast } from './site.js';
+import { pictures } from './picto.js';
+pictures($('.hang'), ['door', 'sight', 'height', 'risk']);
 /* ---------- the building, floor by floor ---------- */
 const PER = { low: 300, mid: 150, high: 100 }, NAME = { low: 'Office, school, hotel, home', mid: 'Shop, store, workshop', high: 'Paint, fuel, woodwork' };
 const need = f => Math.max(f.a < 100 ? 1 : 2, Math.ceil(f.a / PER[f.r])), q = new URLSearchParams(location.search);

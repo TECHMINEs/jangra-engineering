@@ -1,4 +1,7 @@
 import { $, $$, list, T, whenNear } from './site.js';
+import { pictures } from './picto.js';
+const HOW = { 'abc-stored-pressure': 'needle pull aim sweep', 'dry-powder-cartridge': 'clip strike aim sweep', 'water-cartridge': 'carry strike aim soak', 'water-stored-pressure': 'needle pull aim soak', 'mechanical-foam': 'strike tray flow cover', 'dry-powder-trolley': 'wheel uncoil valve sweep', 'co2-cartridges': 'empty unscrew weigh screw' }, how = Object.keys(HOW).find(k => location.pathname.includes(k));
+if (how) pictures($('.steps'), HOW[how].split(' '));
 
 const top = $('.p-top'), { id, kind } = top.dataset, box = $('.p-stage'), form = $('.p-buy'), pic = $('.p-stage>img');
 const asked = new URLSearchParams(location.search).get('size'), wish = asked && $(`input[name=size][value="${CSS.escape(asked)}"]`); if (wish) wish.checked = true;
