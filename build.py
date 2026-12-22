@@ -62,6 +62,16 @@ def lineup():
     return out
 
 
+# Years between refills, pressure tests and retirement, as on the servicing page (IS 2190).
+UPKEEP = {'water': (3, 3, 10), 'foam': (3, 3, 10), 'powder-cartridge': (3, 5, 10), 'powder-stored': (5, 5, 10)}
+
+
+def upkeep(kind):
+    if kind not in UPKEEP: return ''
+    a, b, c = UPKEEP[kind]
+    return '<dl class="sh-u">' + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in (('Look it over', '90 days'), ('Service', '1 year'), ('Refill', f'{a} years'), ('Pressure test', f'{b} years'), ('Retire', f'{c} years'))) + '</dl>\n'
+
+
 def product_page(p):
     n = len(p['sizes'])
     pick = ''.join(f'<label><input type="radio" name="size" value="{s}"{" checked" if s == (p["show"] if p["show"] in p["sizes"] else p["sizes"][0]) else ""}><span>{s} {p["unit"]}</span></label>' for s in p['sizes'])
@@ -75,7 +85,7 @@ def product_page(p):
         'where': ''.join(f'<li>{E(x)}</li>' for x in p['where']), 'not': ''.join(f'<li>{E(x)}</li>' for x in p['not']),
         'steps': ''.join(f'<li><span>{E(x)}</span></li>' for x in p['steps']), 'related': ''.join(map(card, rel)),
         'full': E(p['name']) + ('' if spare else ', ' + E(p['type'].lower())), 'stephead': 'How to change one' if spare else 'How to use it', 'kind': 'spare' if spare else 'ext',
-        'service': p['service'],
+        'service': p['service'], 'upkeep': upkeep(p['service']),
     }
     for k, v in fill.items(): body = body.replace('{{' + k + '}}', v)
     if spare: body = re.sub(r'<section class="blue on-dark p-reach".*?</section>\n', '', body, flags=re.S)
@@ -140,6 +150,10 @@ def render(meta, body, path, lang='en'):
     doc = doc.replace('{{switch}}', (site + 'hi/' if lang == 'en' else '../' * depth) + ('' if path == 'index.html' else path))
     # Pictures, scripts and styles live once, at the top; links to pages stay in the same language.
     doc = re.sub(r'\{\{root\}\}(?=assets/)|\{\{assets\}\}', root, doc).replace('{{root}}', site)
+    # Neither typeface has the small 2 in CO₂, so visible text gets a real subscript.
+    head, rest = doc.split('</head>', 1)
+    rest = ''.join(x if re.match(r'<(script|option|svg)', x) else re.sub(r'>[^<]*₂[^<]*<', lambda m: m[0].replace('₂', '<sub class="two">2</sub>'), x) for x in re.split(r'(<script.*?</script>|<option.*?</option>|<svg.*?</svg>)', rest, flags=re.S))
+    doc = head + '</head>' + rest
     if left := re.search(r'\{\{[^}]+\}\}', doc): raise SystemExit(f'{path}: {left[0]} was not filled in')
     dest = OUT / ('hi' if lang == 'hi' else '') / path; dest.parent.mkdir(parents=True, exist_ok=True); dest.write_text(doc)
     return dest

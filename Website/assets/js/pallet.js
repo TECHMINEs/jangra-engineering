@@ -1,13 +1,14 @@
 /* The enquiry page: a shelf to tap, and a pallet that fills up with what is on the list. */
 import { $, $$, T, DATA, esc, list, nameOf, picOf, sound, still } from './site.js';
+const two = t => esc(t).replace('₂', '<sub class="two">2</sub>');
 const TALL = { 1: .56, 2: .64, 4: .74, 5: .78, 9: .86, 10: .9, 75: 1 }, MOST = 36;
 
 export function shelf(box, chips) {
   let open = DATA.products[0].id;
-  box.innerHTML = DATA.products.map(p => `<button type="button" data-p="${p.id}"><img src="${picOf(p)}" alt="" loading="lazy"><b>${esc(T(p.name))}</b><span>${esc(T(p.type))}</span></button>`).join('');
+  box.innerHTML = DATA.products.map(p => `<button type="button" data-p="${p.id}"><img src="${picOf(p)}" alt="" loading="lazy"><b>${two(T(p.name))}</b><span>${esc(T(p.type))}</span></button>`).join('');
   const add = (id, s) => { list.add(id, s, 1); sound.click(420, .05, .16); }, show = () => {
     const p = DATA.products.find(x => x.id === open); $$('button', box).forEach(b => b.setAttribute('aria-pressed', b.dataset.p === open));
-    chips.innerHTML = `<b>${esc(nameOf(p))}</b><span>${p.sizes.map(s => `<button type="button" class="chip" data-s="${s}">+ ${s} ${esc(T(p.unit))}</button>`).join('')}</span>`;
+    chips.innerHTML = `<b>${two(nameOf(p))}</b><span>${p.sizes.map(s => `<button type="button" class="chip" data-s="${s}">+ ${s} ${esc(T(p.unit))}</button>`).join('')}</span>`;
   };
   box.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const same = open === b.dataset.p, p = DATA.products.find(x => x.id === b.dataset.p); open = p.id; if (!same) show(); if (p.sizes.length === 1) add(p.id, p.sizes[0]); };
   chips.onclick = e => { const b = e.target.closest('[data-s]'); if (b) add(open, b.dataset.s); }; show();

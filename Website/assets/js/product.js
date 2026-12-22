@@ -23,3 +23,7 @@ const start = () => import('./3d/viewer.js').then(m => m.viewer(box, id, model()
 }).catch(e => console.error(e));
 document.readyState === 'complete' ? start() : addEventListener('load', start);
 if ($('.p-reach')) whenNear($('.p-reach'), () => import('./reach.js').then(m => m.reach(id, size, form)));
+/* One A4 page to print or save: the picture follows the size, the code opens this page. */
+const shPic = $('.dsheet img'), shQr = $('.sh-q i'), lastPic = () => { shPic.src = pic.src; shPic.dataset.s = size(); };
+const ready = async () => { swapStill(); lastPic(); $('.sh-d').textContent = new Date().toLocaleDateString(document.documentElement.lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' }); if (!shQr.firstChild) shQr.innerHTML = (await import('./qr.js')).qrSvg(document.querySelector('link[rel=canonical]')?.href || location.href.split('?')[0]); await shPic.decode().catch(() => { }); };
+form.addEventListener('change', lastPic); addEventListener('load', () => setTimeout(ready, 1800)); $('.p-print').onclick = async () => { await ready(); print(); };

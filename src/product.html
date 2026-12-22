@@ -8,7 +8,7 @@
 <div class="p-marks">{{marks}}</div>
 <p>{{about}}</p>
 <form class="p-buy"><fieldset class="pick"><legend>Size</legend>{{pick}}</fieldset>
-<div class="p-add"><label class="qty"><span class="skip-l">How many</span><button type="button" data-q="-1" aria-label="One fewer">−</button><input type="number" name="n" value="1" min="1" max="9999" inputmode="numeric"><button type="button" data-q="1" aria-label="One more">+</button></label><button class="btn red-b" type="submit">Add to enquiry</button></div></form>
+<div class="p-add"><label class="qty"><span class="skip-l">How many</span><button type="button" data-q="-1" aria-label="One fewer">−</button><input type="number" name="n" value="1" min="1" max="9999" inputmode="numeric"><button type="button" data-q="1" aria-label="One more">+</button></label><button class="btn red-b" type="submit">Add to enquiry</button><button class="btn line-b p-print" type="button">Data sheet</button></div></form>
 </div></section>
 
 <section class="p-facts"><div class="label p-specs"><h2>On the label</h2><table>{{specs}}</table></div>
@@ -22,3 +22,8 @@
 <section class="grey p-where" data-edge="foam"><div><h2>Keep it here</h2><ul class="ticks">{{where}}</ul></div><div><h2>Not here</h2><ul class="crosses">{{not}}</ul></div></section>
 
 <section class="p-more"><h2>Look at these too</h2><div class="pgrid">{{related}}</div></section>
+<div class="dsheet" aria-hidden="true"><header>{{logo}}<p translate="no">Jangra Engineering Works<br>{{address}}</p><p class="sh-r"><b>Data sheet</b><br><span class="sh-d" translate="no"></span></p></header>
+<div class="sh-t"><div><h2>{{name}}</h2><p>{{type}}</p></div><div class="p-marks">{{marks}}</div></div>
+<div class="sh-m"><img alt=""><div><table>{{specs}}</table></div></div>
+<div class="sh-c"><div><h3>Keep it here</h3><ul>{{where}}</ul></div><div><h3>Not here</h3><ul>{{not}}</ul></div><div><h3>{{stephead}}</h3><ol>{{steps}}</ol></div></div>
+{{upkeep}}<footer><p><span>Jangra Engineering Works has made fire extinguishers in Anand Parbat, New Delhi, since 1965.</span><br>GSTIN <span translate="no">{{gstin}}</span></p><div class="sh-q"><span>Scan to see it in 3D</span><i></i></div></footer></div>

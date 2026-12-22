@@ -7,7 +7,7 @@ Live: https://techmines.github.io/jangra-engineering/
 ## What is in it
 
 - **Home**: one continuous scroll. The same 3D extinguisher travels through every scene, and it works: pull the pin and put the fire out, or hold anywhere empty to spray. A fire hose down the side fills as you go and jumps between scenes.
-- **Products**: the range on a moving conveyor, with filters and side by side comparison. Each product page has a 3D model to turn, take apart and see through, and a drawn-to-scale scene of how far and how long each size throws.
+- **Products**: the range on a moving conveyor, with filters and side by side comparison. Each product page has a 3D model to turn, take apart and see through, a drawn-to-scale scene of how far and how long each size throws, and a one-page A4 data sheet to print or save.
 - **Find yours**: three questions, one answer. Below it, "Which one do I have?" names an extinguisher from its top and its label.
 - **Practise**: six fires, each with a right and a wrong way to handle it, and a card to keep at the end.
 - **Plan a building**: a floor by floor count to IS 2190, and a floor plan that shows the walk to the nearest extinguisher.
