@@ -83,3 +83,10 @@ html:not(.film-ok) .apart-steps:not([hidden]){gap:18px}html:not(.film-ok) .apart
 .ask .mega{font-size:5.4rem}.works .mega{font-size:4.2rem}.apart-h{font-size:5.4rem;top:calc(var(--bar) + 20px)}.apart-text{bottom:14px}.apart-text .pick{margin-bottom:12px}
 .burn-nav{display:none}
 .quick h2,.dates h2,.range-h h2{font-size:1.9rem}.quick .pick span{min-height:34px;font-size:.92rem;padding-inline:9px}.quick b.quick-n,.quick .quick-n{font-size:3rem}.cal{margin-top:8px}.cal li{padding:5px 0 1px;border-top-width:2px}.cal b{font-size:1.35rem}.range-h .lead{max-width:22em}}
+
+/* The hose down the side */
+.hose{position:fixed;right:2px;top:0;width:40px;height:100vh;z-index:5;pointer-events:none}.hose svg{position:absolute;inset:0;overflow:visible}.hose path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.h-t{stroke:#14120f;stroke-opacity:.28;stroke-width:3}.h-w{stroke:#fff;stroke-width:13}.h-b{stroke:#14120f;stroke-width:9}.h-r{stroke:#6d6a63;stroke-width:5;stroke-dasharray:1.5 5;stroke-linecap:butt!important}.hose .h-n path{fill:#d6200f;stroke:#fff;stroke-width:2}
+.hose button{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;pointer-events:auto;background:#fff;border:3px solid #14120f;transition:background .2s,scale .25s var(--ease)}.hose .past{background:#ffde00}.hose button::after{content:"";position:absolute;inset:-9px -8px}.hose [aria-current]{background:#d6200f;scale:1.2}
+.hose span{position:absolute;right:calc(100% + 12px);top:50%;transform:translate(10px,-50%);background:#14120f;color:#fff;font:600 1.1rem/1 var(--head);padding:9px 12px 7px;border-radius:5px;white-space:nowrap;opacity:0;transition:opacity .15s,transform .25s var(--ease);pointer-events:none}.hose button:is(:hover,:focus-visible) span{opacity:1;transform:translate(0,-50%)}
+@media print{.hose{display:none}}

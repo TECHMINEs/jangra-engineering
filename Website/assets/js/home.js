@@ -13,3 +13,4 @@ if (area) {
   const sum = () => { const a = +area.value, r = $('input[name=q-risk]:checked').value, n = Math.max(a < 100 ? 1 : 2, Math.ceil(a / per[r])); $('.quick-a').textContent = a.toLocaleString('en-IN'); out.textContent = n; dispatchEvent(new Event('count')); $('.quick-go').href = `${pages}plan.html?area=${a}&risk=${r}#count`; };
   area.oninput = sum; $$('input[name=q-risk]').forEach(i => { i.onchange = sum; }); sum();
 }
+if (matchMedia('(min-width:1100px) and (min-height:620px) and (hover:hover)').matches) import('./hose.js');
