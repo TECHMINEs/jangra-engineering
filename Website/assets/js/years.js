@@ -20,7 +20,7 @@ const step = () => { const d = to - y; y = Math.abs(d) < .004 ? to : y + d * (he
 const go = v => { to = Math.max(0, Math.min(END, v)); if (still) { y = to; paint(); } else if (!raf) raf = requestAnimationFrame(step); };
 const at = e => { const b = track.getBoundingClientRect(); return (e.clientX - b.left) / b.width * END; };
 const area = $('.yr-c', box); let show = 0;
-area.addEventListener('pointerdown', e => { if (e.button) return; clearInterval(show); held = true; area.setPointerCapture(e.pointerId); go(at(e)); input.focus({ preventScroll: true }); e.preventDefault(); });
+area.addEventListener('pointerdown', e => { if (e.button) return; clearInterval(show); sound.click(640, .025, .05); held = true; area.setPointerCapture(e.pointerId); go(at(e)); input.focus({ preventScroll: true }); e.preventDefault(); });
 area.addEventListener('pointermove', e => { if (held) go(at(e)); });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) area.addEventListener(n, () => { if (held) { held = false; go(Math.round(to)); } });
 input.addEventListener('input', () => { clearInterval(show); go(+input.value); });
