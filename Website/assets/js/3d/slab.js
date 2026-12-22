@@ -28,7 +28,7 @@ export function slab(scene) {
       let busy = Math.abs(st.side - st.want) > .003;
       for (let i = 0; i < N; i++) {
         if (st.drop[i] > 0 && i < st.n) { st.v[i] -= 34 * dt; st.drop[i] += st.v[i] * dt; busy = true; if (st.drop[i] <= 0) { st.drop[i] = 0; if (st.v[i] < -4) { st.v[i] *= -.32; st.drop[i] = .001; } else st.v[i] = 0; } }
-        spot(i, st.n, s, P); const on = i < st.n, k = on ? st.size : 0, d = st.drop[i]; SC.setScalar(i ? k : 0); P.y = d; M.compose(P, Q.identity(), SC); minis.forEach(m => m.setMatrixAt(i, M)); P.y = .02; const r = on ? Math.max(0, 1 - d / 5) * st.size * .42 : 0; SC.setScalar(r); M.compose(P, Q, SC); ring.setMatrixAt(i, M);
+        spot(i, st.n, s, P); const on = i < st.n, k = on ? st.size : 0, d = st.drop[i]; SC.setScalar(i || st.whole ? k : 0); P.y = d; M.compose(P, Q.identity(), SC); minis.forEach(m => m.setMatrixAt(i, M)); P.y = .02; const r = on ? Math.max(0, 1 - d / 5) * st.size * .42 : 0; SC.setScalar(r); M.compose(P, Q, SC); ring.setMatrixAt(i, M);
       }
       minis.forEach(m => { m.instanceMatrix.needsUpdate = true; }); ring.instanceMatrix.needsUpdate = true; return busy;
     },

@@ -123,9 +123,18 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 $$('.rise').forEach(e => io.observe(e));
 export const whenNear = (el, fn, margin = '400px') => { if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin }); o.observe(el); };
 
-/* The backdrop waits until the page has finished opening, so the opening itself is smooth. */
+/* The bar says which section is under it. The style sheet knows the colours. */
+const bar = $('.top'), blocks = [...$$('main > section'), $('.foot')].filter(Boolean), HUES = ['yellow', 'red', 'blue', 'grey', 'black', 'orange'];
+export function under() {
+  const y = bar.offsetHeight + 1, b = blocks.find(e => { const r = e.getBoundingClientRect(); return r.top <= y && r.bottom > y; }); if (!b) return;
+  bar.dataset.on = b.matches('.film-ok .try:not(.out)') ? 'yellow' : HUES.find(c => b.classList.contains(c)) || (b.matches('.foot') ? 'black' : 'paper');
+}
+let eye, eyeH = 0; const watch = () => { if (!innerHeight || Math.abs(innerHeight - eyeH) < 4) return; eyeH = innerHeight; eye?.disconnect(); const y = bar.offsetHeight + 1; eye = new IntersectionObserver(under, { rootMargin: `-${y}px 0px ${y + 2 - innerHeight}px 0px` }); blocks.forEach(b => eye.observe(b)); under(); };
+watch(); addEventListener('resize', watch); addEventListener('pageshow', under);
+
+/* The moving edges wait until the page has finished opening, so the opening itself is smooth. */
 export const opened = Promise.resolve(window.jangraVT?.finished).catch(() => { });
-opened.then(() => import('./world.js'));
+opened.then(() => import('./edges.js')).then(m => m.edges.start()).catch(e => console.error(e));
 
 /* The site keeps working without a connection */
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register(root + 'sw.js').catch(() => { }));

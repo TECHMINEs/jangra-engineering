@@ -8,6 +8,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   // Fonts and pictures do not change, so take the kept copy first, and the small one if that is all there is.
   const steady = /\.(woff2|webp|png|jpg)$/.test(u.pathname);
-  const net = () => fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(NAME).then(k => k.put(e.request, c)).catch(() => { }); } return r; });
+  // A page itself is always asked for afresh, so it never names old scripts or styles.
+  const net = () => fetch(e.request, e.request.mode === 'navigate' ? { cache: 'no-cache' } : undefined).then(r => { if (r.ok) { const c = r.clone(); caches.open(NAME).then(k => k.put(e.request, c)).catch(() => { }); } return r; });
   e.respondWith(steady ? caches.match(e.request).then(r => r || net().catch(() => caches.match(u.href.replace('.webp', '-s.webp')).then(k => k || Response.error()))) : net().catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || lost(e.request))));
 });

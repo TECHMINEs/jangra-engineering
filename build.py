@@ -16,6 +16,7 @@ BOOT = "try{var d=document.documentElement,t=localStorage.getItem('jangra-lights
 BOOTSUM = base64.b64encode(hashlib.sha256(BOOT.encode()).digest()).decode()
 MARK = {'A': 'Wood, paper, cloth', 'B': 'Oil, petrol, paint', 'C': 'Gas', 'E': 'Electrical equipment'}
 
+STAMP = {}  # One stamp for all scripts together, so a browser can never mix an old one with a new one.
 version = lambda f: hashlib.md5((OUT / 'assets' / f).read_bytes()).hexdigest()[:8]
 mark = lambda k: f'<svg class="mark" role="img" aria-label="{MARK[k]}"><use href="#m-{k.lower()}"/></svg>'
 marks = lambda ks: '<span class="marks">' + ''.join(map(mark, ks)) + '</span>'
@@ -132,7 +133,7 @@ def render(meta, body, path, lang='en'):
     base = (SRC / 'base.html').read_text()
     here = path.split('/')[0].replace('products', 'products.html') if '/' in path else path
     nav = ''.join(f'<a href="{{{{root}}}}{h}"{" aria-current=page" if h == here else ""}>{t}</a>' for h, t in NAV)
-    scripts = ''.join(f'<script type="module" src="{{{{assets}}}}assets/js/{j}"></script>' for j in ['site.js'] + [x for x in meta.get('js', '').split(',') if x])
+    scripts = ''.join(f'<script type="module" src="{{{{assets}}}}assets/js/{j}?v={STAMP["all"]}"></script>' for j in ['site.js'] + [x for x in meta.get('js', '').split(',') if x])
     ld = meta.get('ld')
     t = meta['title']; full = t if 'Jangra' in t else f'{t} | Jangra Engineering Works'
     other = ('hi/' if lang == 'en' else '') + path
@@ -140,7 +141,7 @@ def render(meta, body, path, lang='en'):
            .replace('{{field}}', meta.get('field', 'white')).replace('{{page}}', path.removesuffix('.html').replace('/', '-')).replace('{{lang}}', lang)
            .replace('{{url}}', URL + ('hi/' if lang == 'hi' else '') + ('' if path == 'index.html' else path)).replace('{{path}}', '' if path == 'index.html' else path)
            .replace('{{ld}}', f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else '')
-           .replace('{{css}}', ''.join(f'<link rel="stylesheet" href="{{{{assets}}}}assets/css/{c}?v={version("css/" + c)}">' for c in ['fonts.css', 'site.css'] + [c for c in meta.get('css', '').split(',') if c]))
+           .replace('{{css}}', ''.join(f'<link rel="stylesheet" href="{{{{assets}}}}assets/css/{c}?v={version("css/" + c)}">' for c in ['fonts.css', 'site.css'] + [c for c in meta.get('css', '').split(',') if c] + ['phone.css']))
            .replace('{{cards}}', ''.join(map(card, PRODUCTS))).replace('{{lineup}}', lineup()).replace('{{logo}}', LOGO).replace('{{address}}', '<br>'.join(CONTACT['address']))
            .replace('{{gstin}}', CONTACT['gstin']).replace('{{bootjs}}', BOOT).replace('{{boot}}', BOOTSUM)
            .replace('{{lang2}}', 'hi' if lang == 'en' else 'en').replace('{{lang2name}}', 'हिन्दी' if lang == 'en' else 'English'))
@@ -158,6 +159,8 @@ def render(meta, body, path, lang='en'):
     if lost: head = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', head) + '<meta name="robots" content="noindex">'
     rest = ''.join(x if re.match(r'<(script|option|svg)', x) else re.sub(r'>[^<]*₂[^<]*<', lambda m: m[0].replace('₂', '<sub class="two">2</sub>'), x) for x in re.split(r'(<script.*?</script>|<option.*?</option>|<svg.*?</svg>)', rest, flags=re.S))
     doc = head + '</head>' + rest
+    maps = json.dumps({'imports': {(root or './') + f: (root or './') + f + '?v=' + STAMP['all'] for f in STAMP['files']}}, separators=(',', ':'))
+    doc = doc.replace('{{imports}}', maps).replace('{{mapsum}}', base64.b64encode(hashlib.sha256(maps.encode()).digest()).decode())
     if left := re.search(r'\{\{[^}]+\}\}', doc): raise SystemExit(f'{path}: {left[0]} was not filled in')
     dest = OUT / ('hi' if lang == 'hi' else '') / path; dest.parent.mkdir(parents=True, exist_ok=True); dest.write_text(doc)
     return dest
@@ -186,7 +189,7 @@ def main():
     (OUT / 'assets/js/data.js').write_text('// Made by build.py: do not edit.\nexport const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     says = sorted(set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'", ''.join(f.read_text() for f in (OUT / 'assets/js').glob('**/*.js') if 'vendor' not in str(f)))))
     # Words kept in lists and looked up later: whole phrases in quotes that start with a capital.
-    code = ''.join(f.read_text() for f in (OUT / 'assets/js').glob('*.js') if f.name not in ('data.js', 'hi.js', 'labels.js', 'mark.js', 'world.js', 'notice.js'))
+    code = ''.join(f.read_text() for f in (OUT / 'assets/js').glob('*.js') if f.name not in ('data.js', 'hi.js', 'labels.js', 'mark.js', 'edges.js', 'notice.js'))
     says += [x for x in re.findall(r"'((?:[A-Z][A-Za-z]+[,.]?|A|I)(?: [^'\\\n]*)?[a-z.?:])'", code) if x not in ('Enter', 'Escape', 'Khand', 'Hind', 'Home', 'End', 'RRULE:') and not re.search(r'[<>{}=;]|Arrow', x)]
     says = [s.replace("\\'", "'") for s in says]
     words = says + [x for p in PRODUCTS for x in (p['name'], p['type'], p['line'], p['gas'], *p['not'], *sum(p['specs'], []))] + [x for i in index for x in (i['t'], i['d'])]
@@ -194,6 +197,7 @@ def main():
     for w in words:
         used.add(w)
         if w not in HI and re.search('[A-Za-z]{2}', w): missing.setdefault(w, 'script')
+    scripts = sorted((OUT / 'assets/js').glob('**/*.js')); STAMP['all'] = hashlib.md5(b''.join(f.read_bytes() for f in scripts)).hexdigest()[:8]; STAMP['files'] = [str(f.relative_to(OUT)) for f in scripts]
     made = []
     for name, (meta, body) in pages.items():
         made.append(render(meta, body, name)); HINDI and made.append(render(meta, body, name, 'hi'))

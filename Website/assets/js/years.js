@@ -20,9 +20,12 @@ let then = 0; const step = t => { const d = to - y, f = Math.min(3, (t - then) /
 const go = v => { to = Math.max(0, Math.min(END, v)); if (still) { y = to; paint(); } else if (!raf) { then = performance.now() - 16; raf = requestAnimationFrame(step); } };
 const at = e => { const b = track.getBoundingClientRect(); return (e.clientX - b.left) / b.width * END; };
 const area = $('.yr-c', box); let show = 0;
-area.addEventListener('pointerdown', e => { if (e.button) return; clearInterval(show); sound.click(640, .025, .05); held = true; area.setPointerCapture(e.pointerId); go(at(e)); input.focus({ preventScroll: true }); e.preventDefault(); });
-area.addEventListener('pointermove', e => { if (held) go(at(e)); });
-for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) area.addEventListener(n, () => { if (held) { held = false; go(Math.round(to)); } });
+// A finger that is only passing on its way down the page changes nothing: it has to tap, or move sideways.
+let from = null; const grab = e => { from = null; clearInterval(show); sound.click(640, .025, .05); held = true; area.setPointerCapture(e.pointerId); go(at(e)); input.focus({ preventScroll: true }); };
+area.addEventListener('pointerdown', e => { if (e.button) return; if (e.pointerType === 'mouse') { grab(e); e.preventDefault(); } else from = e.clientX; });
+area.addEventListener('pointermove', e => { if (from != null && Math.abs(e.clientX - from) > 7) grab(e); if (held) go(at(e)); });
+area.addEventListener('pointerup', e => { if (from != null) grab(e); }); area.addEventListener('pointercancel', () => { from = null; });
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) area.addEventListener(n, e => { if (held && (n !== 'lostpointercapture' || e.target === area)) { held = false; go(Math.round(to)); } });
 input.addEventListener('input', () => { clearInterval(show); go(+input.value); });
 paint();
 /* Walks itself to year five the first time it is seen. */

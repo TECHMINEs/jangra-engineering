@@ -2,8 +2,8 @@
 import { pictures } from './picto.js';
 import { THREE, make, Stage, fonts, damp, clamp, shadow } from './3d/stage.js';
 import { FX, COLS } from './3d/fx.js';
-import { world } from './world.js';
-import { $, $$, T, esc, sound, still, store, product, picOf, pages } from './site.js';
+import { edges } from './edges.js';
+import { $, $$, T, esc, sound, still, store, product, picOf, pages, under } from './site.js';
 pictures(document.querySelector('.moves'), ['pull', 'aim', 'squeeze', 'sweep']);
 
 const game = $('.game'), room = $('.g-room'), say = $('.g-say'), pick = $('.g-pick'), act = $('.g-act'), btn = $('.g-do'), end = $('.g-end'), bar = $('.g-bar'), TAU = Math.PI * 2;
@@ -37,9 +37,9 @@ const get = k => bin[k] ||= (() => { const m = make(DO[k].id, DO[k].size); m.roo
 const tell = (h, p) => { $('h2', say).textContent = h; $('p', say).textContent = p; say.hidden = !h; };
 const kick = () => stage?.kick();
 const wave = f => { room.innerHTML = f ? `<svg><g>${ROOMS[f.room].svg}</g></svg>` : ''; layout(); };
-const paint = f => { game.className = `game ${f.cls}${f.dark ? ' on-dark' : ''}`; world?.read(); world?.kick(); };
+const paint = f => { game.className = `game ${f.cls}${f.dark ? ' on-dark' : ''}`; edges.refresh(); under(); };
 function layout() {
-  if (!stage) return; W = stage.w; H = stage.h; slim = W < 820; FL = slim ? 170 : Math.max(60, H * .12); const f = FIRES[at], R = f ? ROOMS[f.room] : ROOMS.bin, k = slim ? Math.min(W / 640, H / 1000) * 1.15 : Math.min(W / 1150, H / 760), ox = slim ? -40 * k : f ? W * .03 : W * .36;
+  if (!stage) return; W = stage.w; H = stage.h; slim = W < 820; const f = FIRES[at]; FL = slim ? (f ? 170 : 66) : Math.max(60, H * .12); const R = f ? ROOMS[f.room] : ROOMS.bin, k = slim ? Math.min(W / 640, H / 1000) * 1.15 : Math.min(W / 1150, H / 760), ox = slim ? -40 * k : f ? W * .03 : W * .36;
   $('svg g', room)?.setAttribute('transform', `translate(${ox} ${H - FL}) scale(${k})`);
   const x0 = ox + R.at[0] * 1000 * k, x1 = ox + R.at[1] * 1000 * k; fx.place(x0, x1, FL + R.up * k, 0); s.k = k; s.zone = [x0, x1];
   const tall = Math.min(slim ? H * .36 : H * .66, 560); U = tall / 5.4; mx = slim ? W * .77 : W * .76;
@@ -70,7 +70,7 @@ function wrong() { // What the wrong one does
   return over('bad', 0, f.room === 'store' ? T('Too big to fight') : T('It is still burning'), f.other || f.why);
 }
 function finish() {
-  mode = 'end'; tell('', ''); button(''); s.wantX = 1; fx.lit = false; room.innerHTML = ''; const good = results.filter(r => r.r === 'good').length, best = Math.max(score, store.get('best', 0)); store.set('best', best); game.className = 'game yellow'; world?.read(); world?.kick();
+  mode = 'end'; tell('', ''); button(''); s.wantX = 1; fx.lit = false; room.innerHTML = ''; const good = results.filter(r => r.r === 'good').length, best = Math.max(score, store.get('best', 0)); store.set('best', best); game.className = 'game yellow'; edges.refresh(); under();
   end.innerHTML = `<h2>${esc(good === 6 ? T('All six. Well done') : good > 3 ? T('Good. Go again?') : T('Worth another go'))}</h2><p class="lead">${score} ${esc(T('points'))}. ${esc(T('Your best so far:'))} ${best}.</p><ul>${results.map(r => `<li class="${r.r}"><i></i>${esc(T(r.t))}</li>`).join('')}</ul><form class="g-card"><label class="field"><span>${esc(T('Your name, for the card'))}</span><input type="text" name="n" maxlength="40" autocomplete="name"></label><button class="btn">${esc(T('Save my card'))}</button></form><div class="btns" style="margin-top:0"><button class="btn red-b g-again">${esc(T('Go again'))}</button><a class="btn line-b" href="${pages}find.html">${esc(T('Find the right extinguisher'))}</a></div>`; end.hidden = false; $('.g-again').onclick = start; $('.g-card').onsubmit = async e => { e.preventDefault(); const n = e.target.n.value.trim(); (await import('./card.js')).keep({ name: n, results, score }); }; paper(); kick();
 }
 function start() { at = -1; score = 0; results = []; $('.g-intro').hidden = true; end.hidden = true; $('.g-dots').innerHTML = FIRES.map(() => '<li></li>').join(''); next(); }
@@ -84,6 +84,7 @@ const release = () => { if (!s.spray) return; s.spray = false; sound.spray(false
   stage.resized(); stage.draw = () => fx.draw(); x = get('powder'); x.root.visible = true; s.wantX = 0; at = -1; room.innerHTML = `<svg><g>${ROOMS.bin.svg}</g></svg>`; layout();
   const v = new THREE.Vector3(), q4 = new THREE.Quaternion(), scr = q => { v.copy(q).applyMatrix4(x.root.matrixWorld).project(camera); return [(v.x + 1) / 2 * W, (v.y + 1) / 2 * H]; };
   stage.frame = (dt, t) => {
+    if (game.dataset.mode !== mode) game.dataset.mode = mode; // While a fire is being fought the finger belongs to the game. Otherwise it scrolls.
     const f = FIRES[at], R = f ? ROOMS[f.room] : ROOMS.bin, intro = mode === 'intro';
     if (mode === 'choose') { time += dt; spent = time; $('i', bar).style.transform = `scaleX(${1 - time / limit})`; grow = .35 + .75 * time / limit; if (time > limit) over('bad', 0, T('Too late'), 'It is too big for an extinguisher now. Leave, shut the door and call 112.'); }
     if (mode === 'pin' || mode === 'spray') { spent += dt; grow = Math.min(1.25, grow + dt * .012); }

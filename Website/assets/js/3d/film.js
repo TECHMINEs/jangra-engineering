@@ -3,8 +3,8 @@
 import { THREE, make, Stage, fonts, damp, clamp, shadow } from './stage.js';
 import { FX, COLS } from './fx.js';
 import { slab } from './slab.js';
-import { world } from '../world.js';
-import { $, $$, T, sound } from '../site.js';
+import { edges } from '../edges.js';
+import { $, $$, T, sound, under } from '../site.js';
 
 const TAU = Math.PI * 2, ABC = 'abc-stored-pressure', ease = f => f * f * f * (f * (f * 6 - 15) + 10);
 
@@ -27,7 +27,8 @@ export async function film() {
   let K = [], at = {}, kind = 'stored', H = 1, W = 1, slim = false, stand;
   const plan = () => {
     H = innerHeight; W = stage.w; at.span = $('.stands').scrollWidth; slim = W < 820 || W / H < 1; K = []; let Y = 0;
-    for (const k in S) { const r = S[k].getBoundingClientRect(); at[k] = [r.top + scrollY, r.top + scrollY + Math.max(0, r.height - H)]; }
+    for (const k in S) { const r = S[k].getBoundingClientRect(); at[k] = [r.top + scrollY, r.top + scrollY + Math.max(0, r.height - $('.pin', S[k]).offsetHeight)]; }
+    stand?.classList.toggle('live', !slim); floor3.st.whole = slim;
     const key = (y, slot, o) => K.push({ y, slot, id: ABC, size: 5, ay: .5, show: 1, yaw: 0, roll: 0, tilt: .06, ex: 0, xr: 0, pr: 1, sh: 0, bare: 0, k: 9, ...o, yaw: Y + (o.yaw || 0) });
     const hold = (k, o, d = .3) => { key(at[k][0], slotOf(k), o); key(at[k][1], slotOf(k), { ...o, yaw: (o.yaw || 0) + d }); };
     hold('hero', { yaw: -.1, sh: 1 }, 0); Y += TAU;
@@ -38,18 +39,30 @@ export async function film() {
     hold('burn-e', { yaw: -.2, roll: .06 }); Y += TAU;
     const [a, b] = at.apart, step = (b - a) / 4, who = kind === 'stored' ? {} : { id: 'dry-powder-cartridge', size: 10 };
     inside[kind].forEach(([ex, xr, ay, show, yaw], i) => { const o = { ...who, ex, xr, ay, show, yaw, fit: 1, free: 1 }; key(a + step * i, slotOf('apart'), o); key(a + step * (i + (i < 3 ? .58 : 1)), slotOf('apart'), { ...o, yaw: yaw + .12 }); });
-    Y += TAU; key(at.range[0], stand, { sh: 1, yaw: 0, k: 16 }); key(at.range[1], stand, { sh: 1, yaw: 0, k: 16 }); Y -= TAU;
+    Y += TAU; const row = { sh: 1, yaw: 0, k: 16, hide: slim }; key(at.range[0], stand, row); key(at.range[1], stand, row); Y -= TAU;
     hold('try', { yaw: -.4, tilt: .1 }, .7); Y += TAU;
-    const q = at.quick, land = { yaw: .5, tilt: .62, slab: 1, k: 12 }; key(q[0] + H * .1, slotOf('quick'), land); key(q[1], slotOf('quick'), land); Y -= TAU;
+    const q = at.quick, land = { yaw: .5, tilt: .62, slab: 1, k: 12, hide: slim }; key(q[0] + H * .1, slotOf('quick'), land); key(q[1], slotOf('quick'), land); Y -= TAU;
     const d = at.dates, ds = (d[1] - d[0]) / 4; [1, .78, .5, 0].forEach((pr, i) => { const o = { eye: 1, show: slim ? .19 : .165, bare: 1, yaw: -.26 + i * .17, tilt: .02, pr }; key(d[0] + ds * i, slotOf('dates'), o); key(d[0] + ds * (i + (i < 3 ? .6 : 1)), slotOf('dates'), o); }); Y += TAU;
     hold('works', { yaw: -.12, sh: 1 }, .15);
   };
-  const rect = el => el.getBoundingClientRect();
+  // Where a thing stands in the window. On an upright screen that is its place in its scene once the scene has stopped, so nothing on the canvas ever has to keep up with a finger.
+  const rect = el => el.getBoundingClientRect(), placed = el => { const r = rect(el); if (!slim) return r; const p = rect(el.closest('.pin')).top; return { left: r.left, right: r.right, width: r.width, height: r.height, top: r.top - p, bottom: r.bottom - p }; };
   const poseOf = k => {
-    const m = get(k.id, k.size), r = rect(k.slot);
+    const m = get(k.id, k.size), r = placed(k.slot);
     if (k.slab) { const f = floor3.first(); return { x: f.p.x, y: f.p.y, z: f.p.z, s: f.s / m.height, ay: 0, ax: 0, az: 0 }; }
     const show = k.fit ? Math.max(k.show, m.width * (k.ex ? 1.2 : 1.06) / m.height * r.height / r.width * (k.show < 1 ? .4 : 1)) : k.show;
     return { x: r.left + r.width / 2 - W / 2, y: stage.h / 2 - r.top - r.height / 2, z: 0, s: r.height / (show * m.height), ay: k.eye ? m.eye.y : k.ay * m.height, ax: k.eye ? m.eye.x : 0, az: k.eye ? m.eye.z : 0 };
+  };
+
+  // How far a scene still is from standing still, in pixels, and how much its extinguisher has turned by then.
+  const drift = k => rect(k.slot.closest('.pin')).top, spin = d => clamp(d / stage.h, -1.2, 1.2) * 1.15;
+  // A close-up grows as it arrives and draws back as it leaves, so it never sweeps over the scene next to it.
+  const near = (k, d) => k.eye ? 1 - .6 * ease(clamp(Math.abs(d) / (stage.h * (d < 0 ? .16 : .5)))) : 1;
+  const rig2 = new THREE.Group(), twins = {}; rig2.rotation.order = 'ZXY'; rig2.visible = false; scene.add(rig2);
+  const twin = k => {
+    rig2.visible = !!k; if (!k) return; const id = k.id + k.size, m = get(k.id, k.size);
+    if (!twins[id]) { const seen = m.root.visible, g = twins[id] = m.root.clone(true); m.root.visible = seen; g.hose = g.children[m.root.children.indexOf(m.parts.hose)]; g.inner = ['agent', 'tube', 'gas'].map(n => g.children[m.root.children.indexOf(m.parts[n])]).filter(Boolean); g.inner.forEach(o => { o.visible = false; }); rig2.add(g); }
+    for (const n in twins) twins[n].visible = n === id; const g = twins[id], p = poseOf(k), d = drift(k); if (g.hose) g.hose.visible = !k.bare; rig2.position.set(p.x, p.y - d, p.z); rig2.scale.setScalar(p.s * near(k, d)); rig2.rotation.set(k.tilt, k.yaw + spin(d), k.roll); g.position.set(-p.ax, -p.ay, -p.az);
   };
 
   /* Sizes */
@@ -58,7 +71,7 @@ export async function film() {
     const { w, h } = stage; const D = h / 2 / Math.tan(camera.fov * Math.PI / 360); camera.near = D * .12; camera.far = D * 3; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
     fx.size(); if (stage.ready) { plan(); st.first = true; }
   };
-  stand = $(`.stand[href*="${ABC}"][href$="size=5"]`); stand?.classList.add('live'); stage.ready = true; stage.resized();
+  stand = $(`.stand[href*="${ABC}"][href$="size=5"]`); stage.ready = true; stage.resized();
   new ResizeObserver(() => { plan(); stage.kick(); }).observe($('main'));
   stage.draw = () => fx.draw();
 
@@ -93,13 +106,13 @@ export async function film() {
   /* Hands on the page */
   const spot = e => [e.clientX, stage.h - e.clientY], onIt = (a, b) => { const c = [st.x + W / 2, st.y + stage.h / 2], hw = x.width * st.s * .55; return Math.abs(a - c[0]) < hw && b > c[1] - st.ay * st.s && b < c[1] + (x.height - st.ay) * st.s; };
   const onFire = (a, b) => a > zone[0] - 30 && a < zone[1] + 30 && b > fl - 30 && b < fl + fh * 1.3;
-  addEventListener('pointermove', e => { const [a, b] = spot(e); st.px = a / W - .5; st.py = b / stage.h - .5; if (st.held) { st.vy = (e.clientX - st.hx) * .009; st.ry += st.vy; st.hx = e.clientX; } if (!s.auto && !s.slide && !s.pin) { if (inHero() && !s.down && (b > stage.h * .55 || a > st.x + W / 2 - x.width * st.s * .4)) steer(middle()); else { aimTo.x = a; aimTo.y = b; } } stage.kick(); }, { passive: true });
+  addEventListener('pointermove', e => { const [a, b] = spot(e); if (e.pointerType === 'mouse' || s.spray) { st.px = a / W - .5; st.py = b / stage.h - .5; } if (st.held) { st.vy = (e.clientX - st.hx) * .009; st.ry += st.vy; st.hx = e.clientX; } if (!s.auto && !s.slide && !s.pin) { if (inHero() && !s.down && (b > stage.h * .55 || a > st.x + W / 2 - x.width * st.s * .4)) steer(middle()); else { aimTo.x = a; aimTo.y = b; } } stage.kick(); }, { passive: true });
   $('main').addEventListener('pointerdown', e => {
     if (e.button || e.target.closest('a,button,input,label,select')) return; const [a, b] = spot(e), h = inHero() && hero.contains(e.target); if (!h && e.target.closest('h1,h2,h3,p,li,ol,.stand')) return;
     if (e.target.closest('.apart')) { st.held = true; st.hx = e.clientX; stage.kick(); return; }
     const go = () => { aimTo.x = a; aimTo.y = b; if (h && onIt(a, b)) steer(middle()); press(false); };
     // A finger has to rest for a moment first, so that swiping past still scrolls the page.
-    if (e.pointerType !== 'mouse') { if (onIt(a, b) || (h && onFire(a, b))) s.wait = setTimeout(go, 140); return; }
+    if (e.pointerType !== 'mouse') { if (h && (onIt(a, b) || onFire(a, b))) s.wait = setTimeout(go, 140); return; }
     e.preventDefault(); go();
   });
   $('main').addEventListener('mousedown', e => { if (s.down) e.preventDefault(); });
@@ -110,11 +123,9 @@ export async function film() {
   /* Things the page itself does as it scrolls */
   const stands = $('.stands'), apartOl = () => $$('.apart-steps:not([hidden]) li'), cal = $$('.cal li'), nav = $('.burn-nav'), navA = $$('a', nav), burns = ['burn-a', 'burn-b', 'burn-c', 'burn-e']; let stepI = -1, calI = -1, out = null;
   const one = (els, i) => els.forEach((e, j) => e.classList.toggle('on', j === i));
-  addEventListener('lights', () => { if (out !== null) paintTry(st.off); });
-  const paintTry = v => { world?.paint(S.try, v ? (stage.day ? '#0b0a09' : '#020302') : stage.day ? '#ffde00' : null); };
   const night = (y, now) => { // The lights flicker, then go.
     const dark = y > at.try[0] + H * .06; st.gone = y > at.try[1] + H * .5; if (dark === out) return; out = dark; clearTimeout(st.fk);
-    const put = v => { st.off = v; paintTry(v); S.try.classList.toggle('out', v); stage.kick(); };
+    const put = v => { st.off = v; S.try.classList.toggle('out', v); under(); edges.refresh(); stage.kick(); };
     if (now || !dark || y > at.try[0] + H * .5) return put(dark); if (sound.awake) sound.click(240, .09, .1); const f = [[60, true], [90, false], [150, true], [230, false], [70, true]]; let i = 0; const go = () => { put(f[i][1]); if (++i < f.length) st.fk = setTimeout(go, f[i][0]); }; go();
   };
   const page = y => {
@@ -122,9 +133,7 @@ export async function film() {
     { const [a, b] = at.range; if (y > a - H * 1.2 && y < b + H * 1.2) stands.style.transform = `translate3d(${-(at.span - W) * clamp((y - a) / (b - a))}px,0,0)`; }
     { const [a, b] = at.apart, q = clamp((y - a) / (b - a)) * 3.999, i = Math.min(3, Math.floor(q) + (q % 1 > .8 ? 1 : 0)); if (i !== stepI || !apartOl()[i].classList.contains('on')) one(apartOl(), stepI = i); }
     { const [a, b] = at.dates, q = clamp((y - a) / (b - a)) * 3.999, i = Math.min(3, Math.floor(q) + (q % 1 > .8 ? 1 : 0)); if (i !== calI) one(cal, calI = i); }
-    // Words leave before the next scene climbs over them.
-    for (const k in S) { const o = clamp(((y - at[k][1]) / H - .08) / .26).toFixed(2); if (o !== S[k].o) { S[k].o = o; S[k].style.setProperty('--out', o); S[k].classList.toggle('gone', o > .9); } }
-    const bi = burns.findIndex(k => y > at[k][0] - H * .5 && y < at[k][1] + H * .5); nav.classList.toggle('show', bi >= 0); if (bi !== nav.i) { nav.i = bi; one(navA, bi); }
+    const near = H * (slim ? .14 : .5), bi = burns.findIndex(k => y > at[k][0] - near && y < at[k][1] + near); nav.classList.toggle('show', bi >= 0); if (bi !== nav.i) { nav.i = bi; one(navA, bi); }
     night(y, st.first);
   };
   navA.forEach((a, i) => { a.onclick = e => { e.preventDefault(); scrollTo({ top: (at[burns[i]][0] + at[burns[i]][1]) / 2, behavior: 'smooth' }); }; });
@@ -136,19 +145,26 @@ export async function film() {
 
   stage.frame = (dt, t) => {
     const y = scrollY, heroR = rect(hero); page(y);
-    { const q = at.quick, r = rect(slotOf('quick')), vis = ease(clamp(1 - Math.max(0, q[0] - y) / (H * .75))) * ease(clamp(1 - Math.max(0, y - q[1]) / (H * .7))); floor3.pose(r, W, stage.h, clamp((y - q[0] + H) / (q[1] - q[0] + 2 * H)), vis); floor3.st.rot = damp(floor3.st.rot, st.px * .3, 4, dt); }
+    { const q = at.quick, r = rect(slotOf('quick')), vis = slim ? +(r.top < stage.h && r.bottom > 0) : ease(clamp(1 - Math.max(0, q[0] - y) / (H * .75))) * ease(clamp(1 - Math.max(0, y - q[1]) / (H * .7))); floor3.pose(r, W, stage.h, clamp((y - q[0] + H) / (q[1] - q[0] + 2 * H)), vis); floor3.st.rot = damp(floor3.st.rot, st.px * .3, 4, dt); }
     const slabBusy = floor3.g.visible && floor3.frame(dt);
-    let i = K.length - 1; while (i > 0 && K[i].y > y) i--; const a = K[i], b = K[Math.min(K.length - 1, i + 1)], f0 = clamp((y - a.y) / Math.max(1, b.y - a.y)), swap = a.id !== b.id || a.size !== b.size, far = a.slot !== b.slot, f = ease(far ? clamp((f0 - .06) / .88) : f0);
-    const now = f0 > .5 ? b : a, m = get(now.id, now.size); if (m !== x) { x.root.visible = false; x.setLever(0); if (!st.first) burst(20); x = m; x.root.visible = true; x.rested = false; }
-    const A = poseOf(a), B = poseOf(b), g = (k, n = 9) => { st[k] = st.first ? A[k] + (B[k] - A[k]) * f : damp(st[k], lerp(A[k], B[k], f), n, dt); }, kk = lerp(a.k, b.k, f);
+    let i = K.length - 1; while (i > 0 && K[i].y > y) i--; let a = K[i], b = K[Math.min(K.length - 1, i + 1)], f0 = clamp((y - a.y) / Math.max(1, b.y - a.y)), fresh = st.first;
+    // On an upright screen each scene brings its own extinguisher in and takes it away again, exactly as the page moves, so it never crosses the words.
+    // Two can be in the window at once: the one being worked with, and a plain twin for the scene that is coming or going.
+    let gone = 0; if (slim) {
+      if (a.slot !== b.slot) { const k = b.hide ? a : a.hide ? b : f0 > .5 ? b : a, other = k === a ? b : a; twin(other.hide ? null : other); a = b = k; f0 = 0; } else twin(null);
+      if (st.k !== a.slot) { st.k = a.slot; fresh = true; } gone = a.hide ? stage.h * 3 : drift(a);
+    }
+    const swap = a.id !== b.id || a.size !== b.size, far = a.slot !== b.slot, f = ease(far ? clamp((f0 - .06) / .88) : f0);
+    const now = f0 > .5 ? b : a, m = get(now.id, now.size); if (m !== x) { x.root.visible = false; x.setLever(0); if (!fresh) burst(20); x = m; x.root.visible = true; x.rested = false; }
+    const A = poseOf(a), B = poseOf(b), g = (k, n = 9) => { st[k] = fresh ? A[k] + (B[k] - A[k]) * f : damp(st[k], lerp(A[k], B[k], f), n, dt); }, kk = lerp(a.k, b.k, f);
     // On the way it swoops a little towards you, and leans into the turn.
-    const mid = far ? Math.sin(Math.PI * f) : 0, sw = lerp(Math.log(A.s), Math.log(B.s), f) + mid * .16; st.ls = st.first ? sw : damp(st.ls, sw, kk, dt); st.s = Math.exp(st.ls);
-    const ox = st.x; g('x', kk); g('y', kk); g('z', kk); g('ax'); g('az'); if (st.first || swap) st.ay = now === a ? A.ay : B.ay; else g('ay', kk);
-    for (const k of ['yaw', 'roll', 'tilt', 'ex', 'xr', 'pr', 'sh', 'bare']) { const to = lerp(a[k], b[k], f); st[k] = st.first ? to : damp(st[k], to, k === 'yaw' ? 11 : 8, dt); }
-    st.lean = damp(st.lean || 0, clamp((st.x - ox) / Math.max(dt, .004) / W * -.16, -.4, .4), 7, dt);
-    if (!st.held) { st.ry += st.vy * (now.free ? 1 : 0); st.vy *= Math.exp(-4 * dt); st.ry = damp(st.ry, 0, now.free ? .7 : 5, dt); }
-    const calm = now.eye ? .5 : 1; rig.position.set(st.x, st.y, st.z); rig.scale.setScalar(st.s); st.mx = damp(st.mx || 0, st.px, 5, dt); st.my = damp(st.my || 0, st.py, 5, dt);
-    rig.rotation.set(st.tilt - st.my * .12 * calm, st.yaw + st.ry + st.mx * (s.spray ? .15 : .5) * calm, st.roll + st.lean - s.lever * .03); x.root.position.set(-st.ax + (s.spray ? Math.sin(t * 70) * .006 : 0), -st.ay, -st.az); sh.position.y = -st.ay + .004; sh.material.opacity = Math.max(0, st.sh * (1 - mid * 1.6)); sh.visible = sh.material.opacity > .01;
+    const mid = far ? Math.sin(Math.PI * f) : 0, sw = lerp(Math.log(A.s), Math.log(B.s), f) + mid * .16; st.ls = fresh ? sw : damp(st.ls, sw, kk, dt); st.s = Math.exp(st.ls);
+    const ox = st.x; g('x', kk); g('y', kk); g('z', kk); g('ax'); g('az'); if (fresh || swap) st.ay = now === a ? A.ay : B.ay; else g('ay', kk);
+    for (const k of ['yaw', 'roll', 'tilt', 'ex', 'xr', 'pr', 'sh', 'bare']) { const to = lerp(a[k], b[k], f); st[k] = fresh ? to : damp(st[k], to, k === 'yaw' ? 11 : 8, dt); }
+    if (fresh) st.lean = 0; else st.lean = damp(st.lean || 0, clamp((st.x - ox) / Math.max(dt, .004) / W * -.16, -.4, .4), 7, dt);
+    if (!st.held) { st.ry += st.vy * (now.free ? 60 * dt : 0); st.vy *= Math.exp(-4 * dt); st.ry = damp(st.ry, 0, now.free ? .7 : 5, dt); }
+    const calm = now.eye ? .5 : 1; rig.position.set(st.x, st.y - gone, st.z); rig.scale.setScalar(st.s * (slim ? near(now, gone) : 1)); st.mx = damp(st.mx || 0, st.px, 5, dt); st.my = damp(st.my || 0, st.py, 5, dt);
+    rig.rotation.set(st.tilt - st.my * .12 * calm, st.yaw + spin(gone) + st.ry + st.mx * (s.spray ? .15 : .5) * calm, st.roll + st.lean - s.lever * .03); x.root.position.set(-st.ax + (s.spray ? Math.sin(t * 70) * .006 : 0), -st.ay, -st.az); sh.position.y = -st.ay + .004; sh.material.opacity = Math.max(0, st.sh * (1 - mid * 1.6)); sh.visible = sh.material.opacity > .01;
     x.explode(st.ex < .002 ? 0 : st.ex); if (st.bare > .002 && x.parts.hose) x.parts.hose.position.x -= st.bare * 5; x.xray(st.xr < .004 ? 0 : st.xr);
 
     // Light: day, night, and a torch that follows the pointer when the power goes.
@@ -177,7 +193,7 @@ export async function film() {
     if (s.fall) { const p = get(ABC, 5).parts.pin, z = s.fall; z.t += dt; p.position.set(.2 + z.t * 1.6, .84 + z.t * 1.4 - z.t * z.t * 9, .02 + z.t * 3); p.rotation.set(z.t * 7, z.t * 4, 0); if (z.t > 1.3) { p.visible = false; s.fall = null; } }
 
     if (s.spray && s.w > .6 && from) { const k = 1240 * clamp(W / 1200, .55, 1.25), fade = .55 + .45 * Math.min(1, s.charge * 5); if (inHero()) { const [ux, uy] = fx.reach(agent(), hand.x - from[0], hand.y - from[1]), l = Math.hypot(ux, uy) || 1; dx = ux / l; dy = uy / l; fx.power = .95; fx.jet(agent(), dt, from[0], from[1], dx, dy, Math.max(.5, l / k) * fade); } else fx.jet(agent(), dt, from[0], from[1], dx, dy, fade); }
-    fx.step(dt, heroOn && heroR.bottom > stage.h * .6 ? fl : -200, (px, py) => world?.hit(px, stage.h - py, dt * 1.6)); const live = fx.live;
+    fx.step(dt, heroOn && heroR.bottom > stage.h * .6 ? fl : -200, (px, py) => edges.hit(px, stage.h - py, dt * 1.6)); const live = fx.live;
 
     const tx = lerp(A.x, B.x, f), ty = lerp(A.y, B.y, f), rest = Math.abs(tx - st.x) + Math.abs(ty - st.y) < .3 && Math.abs(sw - st.ls) < .001 && Math.abs(st.mx - st.px) + Math.abs(st.my - st.py) < .002 && Math.abs(lerp(a.yaw, b.yaw, f) - st.yaw) + Math.abs(st.ry) + Math.abs(lerp(a.pr, b.pr, f) - st.pr) < .002 && Math.abs(lerp(a.ex, b.ex, f) - st.ex) + Math.abs(lerp(a.xr, b.xr, f) - st.xr) < .003; st.first = false;
     if (rest && !fires && !live && !s.spray && !s.fall && s.w < .01 && !slabBusy && !st.held && Math.abs(st.dark - (st.off && !st.gone ? 1 : 0)) < .01) return false;
