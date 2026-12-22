@@ -189,3 +189,9 @@ export function cartridgeLabel(px = 512) {
   text(g, 'Jangra Engineering Works', 200, 402, 26, { fill: '#fff', font: TEXT, weight: 600, max: 370 }); text(g, 'New Delhi 110005', 200, 432, 22, { fill: '#fff', font: TEXT, weight: 500 });
   return c;
 }
+
+// Just the pictures of how to use one, for the wall notice, where the words sit underneath in either language.
+export function howStrip(kind) {
+  const steps = (kind === 'pc' ? STRIKE : PRESS).map(([art]) => [art, []]), [c, g] = sheet(steps.length * 200, 128, 2);
+  method(g, 0, 2, steps.length * 200, 166, steps); g.fillStyle = INK; steps.forEach((_, i) => g.fillRect(i * 200 + 4, 125, 192, 2.5)); return c;
+}

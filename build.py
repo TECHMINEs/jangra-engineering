@@ -168,7 +168,7 @@ def main():
     (OUT / 'assets/js/data.js').write_text('// Made by build.py: do not edit.\nexport const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     says = sorted(set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'", ''.join(f.read_text() for f in (OUT / 'assets/js').glob('**/*.js') if 'vendor' not in str(f)))))
     # Words kept in lists and looked up later: whole phrases in quotes that start with a capital.
-    code = ''.join(f.read_text() for f in (OUT / 'assets/js').glob('*.js') if f.name not in ('data.js', 'hi.js', 'labels.js', 'mark.js', 'world.js'))
+    code = ''.join(f.read_text() for f in (OUT / 'assets/js').glob('*.js') if f.name not in ('data.js', 'hi.js', 'labels.js', 'mark.js', 'world.js', 'notice.js'))
     says += [x for x in re.findall(r"'([A-Z][A-Za-z]+(?:,? [^'\\\n]*)?[a-z.?])'", code) if x not in ('Enter', 'Escape', 'Khand', 'Hind', 'Home', 'End') and not re.search(r'[<>{}=;]|Arrow', x)]
     says = [s.replace("\\'", "'") for s in says]
     words = says + [x for p in PRODUCTS for x in (p['name'], p['type'], p['line'], p['gas'], *sum(p['specs'], []))] + [x for i in index for x in (i['t'], i['d'])]
