@@ -24,16 +24,20 @@ export async function film() {
 
   /* Where things stand, measured once per resize */
   let W = 1, H = 1, slim = false, top = 0, dTop = 0, dLen = 1, where = 'show', kind = 'stored', snap = true, q = 0;
-  const upright = matchMedia('(max-width:900px) and (min-height:501px),(max-aspect-ratio:1/1)'); // The same line home.css draws.
+  const upright = matchMedia('(max-width:900px) and (min-height:501px),(max-aspect-ratio:5/4)'); // The same line home.css draws.
   const rectTop = el => el.getBoundingClientRect().top + scrollY, bar = () => $('.top').offsetHeight;
   stage.resized = () => {
-    W = stage.w; H = stage.h; slim = upright.matches; const D = H / 2 / Math.tan(camera.fov * Math.PI / 360); camera.near = D * .12; camera.far = D * 3; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); fx.size(); measure(); snap = true;
+    W = stage.w; H = stage.h; slim = upright.matches; const D = H / 2 / Math.tan(camera.fov * Math.PI / 360); camera.near = D * .12; camera.far = D * 3; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); fx.size(); measure(); if (!slim && where === 'show') share(); snap = true;
   };
+  // In a wide window the bin and the extinguisher share whatever room is left between the words and the button, however large that window is.
+  let wideP = { x: .7, y: .925, tall: .8, at: 0, yaw: -.1, tilt: .06 }, binX = 0;
+  const words = () => { let r = 0; const g = document.createRange(), left = canvas.getBoundingClientRect().left; for (const e of $$('.h-hot,.h-cold,.lead,.btns a', hero)) { g.selectNodeContents(e); for (const q of g.getClientRects()) r = Math.max(r, q.right); if (e.matches('a')) r = Math.max(r, e.getBoundingClientRect().right); } return r - left; };
+  const share = () => { const from = words() + 26, to = play.getBoundingClientRect().left - canvas.getBoundingClientRect().left - 14, h = abc.height, u = Math.min(H * .8 / h, (to - from) / 4.62), x = Math.min(W * .7, to - u * .95), low = x - u * 2.7, mid = x - Math.max(W * .185, u * 2.7); wideP = { ...wideP, x: x / W, tall: u * h / H }; binX = Math.min(low, Math.max(mid, from + u * .97)); };
   const measure = () => { top = rectTop(show) - bar(); dTop = rectTop(dates) - bar(); dLen = Math.max(1, dates.offsetHeight - $('.dates-pin').offsetHeight); };
   new ResizeObserver(() => { measure(); stage.kick(); }).observe($('main'));
 
   /* Poses. x and y are shares of the window, tall is how much of it the whole extinguisher would fill, at is the height on it that sits at y. */
-  const heroPose = () => slim ? { x: .74, y: .845, tall: .42, at: 0, yaw: -.1, tilt: .06 } : (() => { const tall = W < 1300 ? .72 : .8, u = H * tall / abc.height; return { x: Math.min(.7, (W - W * .048 - play.offsetWidth - u) / W), y: .925, tall, at: 0, yaw: -.1, tilt: .06 }; })(); // Always clear of the button beside it.
+  const heroPose = () => slim ? { x: .74, y: .845, tall: .42, at: 0, yaw: -.1, tilt: .06 } : wideP;
   const INSIDE = {
     stored: [{ tall: .84, at: .5, yaw: -.25 }, { tall: .88, at: .5, xr: 1, yaw: .1 }, { tall: 2.1, at: .84, yaw: .05 }, { tall: .49, at: .6, ex: 1, yaw: -.2 }],
     cartridge: [{ tall: .84, at: .5, yaw: -.25 }, { tall: .88, at: .5, xr: 1, yaw: .1 }, { tall: 2.1, at: .88, yaw: .15 }, { tall: .5, at: .6, ex: 1, yaw: -.2 }],
@@ -42,7 +46,7 @@ export async function film() {
   const KEYS = ['x', 'y', 'tall', 'at', 'yaw', 'tilt', 'ex', 'xr'], blend = (a, b, f) => Object.fromEntries(KEYS.map(k => [k, mix(a[k] || 0, b[k] || 0, f)]));
   const STEP = .8;
   const pose = () => {
-    if (where === 'dates') return { x: slim ? .5 : .73, y: .5, tall: slim ? 5.6 : 5.2, at: eye.y / abc.height, yaw: -.1, tilt: .02, ex: 0, xr: 0 };
+    if (where === 'dates') return { x: slim ? .5 : .74, y: .5, tall: slim ? 5.6 : 5.2 * Math.min(1, W / H / 1.8), at: eye.y / abc.height, yaw: -.1, tilt: .02, ex: 0, xr: 0 };
     if (q < 1) return blend(heroPose(), { ...inPose(0), yaw: inPose(0).yaw + TAU }, ease(clamp((q - .06) / .88)));
     const s = Math.min(3.999, (q - 1) / STEP), i = Math.floor(s), f = i < 3 ? ease(clamp((s - i - .55) / .45)) : 0, p = blend(inPose(i), inPose(Math.min(3, i + 1)), f); p.yaw += TAU; return p;
   };
@@ -104,7 +108,7 @@ export async function film() {
     // The bin and its fire leave with the yellow sheet.
     const up = q * H, on = !day && q < 1; bin.visible = on; let burning = false;
     if (on) {
-      const hp = heroPose(), hu = H * hp.tall / abc.height, k = slim ? .72 : .74, bx = slim ? W * .27 : W * hp.x - Math.max(W * .185, hu * 2.7), base = H * (1 - hp.y); bin.position.set(bx - W / 2, base - H / 2 + up, 0); bin.scale.setScalar(hu * k); bin.rotation.x = .07;
+      const hp = heroPose(), hu = H * hp.tall / abc.height, k = slim ? .72 : .74, bx = slim ? Math.max(W * .27, W * hp.x - hu * 3.4) : binX, base = H * (1 - hp.y); bin.position.set(bx - W / 2, base - H / 2 + up, 0); bin.scale.setScalar(hu * k); bin.rotation.x = .07;
       zone = [bx - hu * k * 1.16, bx + hu * k * 1.16]; floor = base + hu * k * 2.36 + up; fh = hu * k * 3; fx.place(zone[0], zone[1], floor, fh);
       let sum = 0; for (let c = 0; c < COLS; c++) { heat[c] = damp(heat[c], want[c], want[c] > heat[c] ? 2.2 : 7, dt); sum += want[c]; if (want[c] > .04 && !s.spray && s.mode === 'ready') want[c] = Math.min(1, want[c] + dt * .07); }
       burning = heat.some(z => z > .02) || want.some(z => z > .04); /* Counted from what is wanted too, so a fire that has only just been lit is never left asleep. */ if (s.mode === 'ready' && sum < .7) { want.fill(0); stop(); set('out'); title.classList.add('calm'); }
@@ -127,8 +131,8 @@ export async function film() {
 
   /* Everything the page will ever need is prepared before the picture is swapped for the real thing, so nothing has to be built while you scroll. */
   const ready = async o => { o.visible = true; await stage.renderer.compileAsync(scene, camera).catch(() => { }); o.traverse(m => { for (const k of ['map', 'bumpMap']) { const t = m.material?.[k]; if (t?.image) stage.renderer.initTexture(t); } }); };
-  stage.resized(); follow(); set('ready'); play.hidden = false; aim.x = hand.x = W * .55; aim.y = hand.y = H * .3; for (const n of ['agent', 'tube']) abc.parts[n].visible = true; await ready(abc.root); await stage.renderer.compileAsync(fx.back, fx.flat).catch(() => { }); await stage.renderer.compileAsync(fx.front, fx.flat).catch(() => { });
-  stage.frame(.016, 0); fx.live = true; stage.draw(); play.hidden = false; requestAnimationFrame(() => { html.classList.add('filming'); stage.kick(); });
+  play.hidden = false; set('ready'); stage.resized(); follow(); aim.x = hand.x = W * .55; aim.y = hand.y = H * .3; for (const n of ['agent', 'tube']) abc.parts[n].visible = true; await ready(abc.root); await stage.renderer.compileAsync(fx.back, fx.flat).catch(() => { }); await stage.renderer.compileAsync(fx.front, fx.flat).catch(() => { });
+  stage.frame(.016, 0); fx.live = true; stage.draw(); requestAnimationFrame(() => { html.classList.add('filming'); stage.kick(); });
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 2500 }) : f => setTimeout(f, 900);
   idle(async () => { const m = get('dry-powder-cartridge', 10); await ready(m.root); if (m !== x) m.root.visible = false; dispatchEvent(new Event('film')); });
 }
