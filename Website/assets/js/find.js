@@ -24,7 +24,7 @@ function choose(burn, place, who) {
 }
 function show() {
   const burn = $$('input[name=b]:checked').map(i => i.value), place = form.p.value, who = form.w.value;
-  if (!burn.length) { out.innerHTML = `<div class="ans-empty"><span class="marks">${marksOf('ABCE')}</span><p>${esc(T('Tick what could burn, and your answer appears here.'))}</p></div>`; return; }
+  if (!burn.length) { out.innerHTML = `<div class="ans-empty"><div class="ans-who" aria-hidden="true">${DATA.products.filter(p => p.classes).map((p, i) => `<img src="${picOf(p, p.show)}" alt="" style="--i:${i}">`).join('')}</div><span class="marks">${marksOf('ABCE')}</span><p>${esc(T('Tick what could burn, and your answer appears here.'))}</p></div>`; return; }
   const oil = burn.includes('F'), only = oil && burn.length === 1, oilNote = `<li class="no">${esc(T('Hot cooking oil needs a wet chemical extinguisher, class F. It is not in our range, so ask us and we will tell you honestly what to buy. Keep a fire blanket or a tight lid by the stove.'))}</li>`;
   if (only) { out.innerHTML = `<h2>${esc(T('This one needs a wet chemical type'))}</h2><ul class="ans-why">${oilNote}<li class="no">${esc(T('Never throw water on it.'))}</li><li>${esc(T('Turn off the gas, slide a lid over the pan and leave it covered until it is cold.'))}</li><li>${esc(T('Tick what else is in the kitchen, such as electrics or paper, for the second extinguisher.'))}</li></ul><div class="btns"><a class="btn red-b" href="${pages}contact.html">${esc(T('Ask us'))}</a></div>`; return; }
   const r = choose(burn, place, who), u = T(r.p.unit), prev = out.dataset.k, key = r.p.id + r.size; out.dataset.k = key;

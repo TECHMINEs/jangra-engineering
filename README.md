@@ -13,6 +13,7 @@ Live: https://techmines.github.io/jangra-engineering/
 - **Plan a building**: a floor by floor count to IS 2190, and a floor plan that shows the walk to the nearest extinguisher.
 - **Servicing**: refill, pressure test and retirement dates, a calendar file, a list kept on the visitor's own device, and printed tags with a code: scan one and that extinguisher's dates open.
 - **Wall notice**: fill in the place, the address and the meeting point, and print a one-page fire notice in English, Hindi or both.
+- **Fifteen years on the wall**: drag through an extinguisher's life and see what each type needs each year.
 - **Fire drill**: sound an alarm on a phone, tap once for each person out, compare with earlier drills and print the record.
 - **Fire guide**: the fire triangle, a living room fire to drag through minute by minute, what works on what, the label under a magnifying glass, and common questions.
 - **Contact**: tap extinguishers on a shelf and they drop on to a pallet, while the list turns into a ready message.

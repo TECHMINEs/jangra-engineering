@@ -22,7 +22,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.09em}butto
 .skip{position:fixed;left:12px;top:-60px;z-index:99;background:var(--ink);color:var(--paper);padding:10px 16px;transition:top .2s}.skip:focus{top:12px}
 .lead{font-size:clamp(1.15rem,1.55vw,1.45rem);line-height:1.45;max-width:40ch}
 .wide{max-width:62ch}
-section{padding:var(--gap) var(--pad);position:relative}
+section{padding:var(--gap) var(--pad);position:relative}@media screen{main>section{padding-bottom:max(var(--gap),142px)}}
 .yellow{background:var(--yellow);color:var(--on-yellow)}.red{background:var(--red);color:var(--on-red)}.blue{background:var(--blue);color:var(--on-blue)}.orange{background:var(--orange);color:var(--on-yellow)}.grey{background:var(--grey)}.black{background:#14120f;color:#fff}
 [data-lights=off] .black{background:#020302}
 .yellow,.red,.blue,.grey,.black{transition:background-color .6s,color .6s}
