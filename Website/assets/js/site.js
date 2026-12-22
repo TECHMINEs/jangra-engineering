@@ -1,4 +1,4 @@
-// Shared by every page: menu, theme, search, enquiry list, compare and the "Fire now?" box.
+// Shared by every page: menu, lights, search, enquiry list, compare and the "Fire now?" box.
 import { DATA } from './data.js';
 import { HI } from './hi.js';
 
@@ -37,20 +37,19 @@ addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 matchMedia('(min-width:1181px)').addEventListener('change', () => menu(false));
 addEventListener('pageshow', () => menu(false));
 
-/* Theme. What is saved on the device is the only truth: every page reads it when it opens, when you come back to it, and when another tab changes it. */
-const html = document.documentElement, themeB = $('.theme'), KEY = 'jangra-lights';
-let dark = html.dataset.lights === 'off';
-const saved = () => { try { return localStorage.getItem(KEY) === 'off'; } catch { return dark; } };
-export const isDark = () => dark;
-function theme(d, first) {
-  if (d === dark && !first) return;
-  dark = d; html.classList.add('turning'); d ? html.dataset.lights = 'off' : delete html.dataset.lights;
-  themeB.setAttribute('aria-pressed', d); $('meta[name=theme-color]').content = d ? '#121110' : '#ffffff';
-  dispatchEvent(new CustomEvent('lights', { detail: !d })); requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('turning')));
-}
-themeB.onclick = () => { const d = !dark; try { localStorage.setItem(KEY, d ? 'off' : 'on'); } catch { } theme(d); };
-theme(dark, true);
-addEventListener('pageshow', () => theme(saved())); addEventListener('storage', e => { if (e.key === KEY || e.key === null) theme(saved()); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) theme(saved()); });
+/* Lights */
+const power = $('.power'), html = document.documentElement;
+const lit = () => html.dataset.lights !== 'off';
+const showLights = () => { power.setAttribute('aria-checked', lit()); $('meta[name=theme-color]').content = lit() ? '#ffffff' : '#070a07'; dispatchEvent(new CustomEvent('lights', { detail: lit() })); };
+power.onclick = () => {
+  const off = lit(), flip = () => { off ? html.dataset.lights = 'off' : delete html.dataset.lights; showLights(); };
+  try { localStorage.setItem('jangra-lights', off ? 'off' : 'on'); } catch { }
+  sound.click();
+  if (still || !document.startViewTransition) return flip();
+  document.startViewTransition(flip);
+};
+showLights();
+addEventListener('pointermove', e => { if (!lit() && e.pointerType === 'mouse') { html.style.setProperty('--tx', e.clientX + 'px'); html.style.setProperty('--ty', e.clientY + 'px'); } }, { passive: true });
 
 /* Sound: made on the spot, never downloaded, and only ever after a press */
 let ac, hiss, hissGain;
@@ -71,8 +70,9 @@ export const sound = {
 addEventListener('pagehide', () => sound.spray(false));
 const snd = $$('.snd'), showSound = () => snd.forEach(b => b.setAttribute('aria-pressed', sound.on)); showSound(); snd.forEach(b => { b.onclick = () => { sound.toggle(); showSound(); sound.click(1400, .04); }; });
 
-/* Fetching the next page starts as the pointer arrives. */
+/* The next page opens through one of the label shapes, from where you pressed. Fetching starts as the pointer arrives. */
 const inside = a => a && a.origin === location.origin && !a.target && a.pathname !== location.pathname, got = new Set();
+addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!inside(a) || e.metaKey || e.ctrlKey || e.shiftKey || still) return; const r = a.getBoundingClientRect(), n = (store.get('shape', 0) + 1) % 3; store.set('shape', n); try { sessionStorage.setItem('jangra-vt', ['abc'[n], Math.round(e.clientX || r.left + r.width / 2), Math.round(e.clientY || r.top + r.height / 2)]); } catch { } });
 addEventListener('pointerover', e => { const a = e.target.closest?.('a[href]'); if (!inside(a) || got.has(a.pathname) || navigator.connection?.saveData) return; got.add(a.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.append(l); });
 
 /* Dialogs */
@@ -119,6 +119,9 @@ if ($('.cmp')) {
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
 $$('.rise').forEach(e => io.observe(e));
 export const whenNear = (el, fn, margin = '400px') => { if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin }); o.observe(el); };
+
+/* The backdrop */
+import('./world.js');
 
 /* The site keeps working without a connection */
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register(root + 'sw.js').catch(() => { }));

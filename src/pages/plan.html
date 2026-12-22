@@ -1,18 +1,18 @@
 <!--
 title: Plan a building
 desc: Count the extinguishers a building needs, floor by floor, then draw a floor and see how far anyone has to walk to reach one.
-field: yellow
+field: blue
 js: plan.js
 css: plan.css,picto.css
 -->
-<section class="stack yellow" id="count">
+<section class="stack blue on-dark" id="count">
 <div class="stack-l"><h1>Build it up</h1><p class="lead">Add your floors. The count follows IS 2190, the Indian code of practice.</p>
 <ol class="floors"></ol>
-<div class="btns"><button class="btn add-floor">Add a floor</button></div></div>
+<div class="btns"><button class="btn yellow-b add-floor">Add a floor</button></div></div>
 <div class="stack-r"><p class="total"><b>2</b><span>extinguishers, at least</span></p><svg class="tower" viewBox="-240 -470 480 650" role="img" aria-label="Your building"></svg>
 <div class="total-b"><p class="total-w"></p><button class="btn red-b total-add">Add them to my enquiry</button></div></div>
 </section>
-<section class="draw" id="draw">
+<section class="draw" id="draw" data-edge="cloud">
 <div class="d-top" aria-hidden="true">{{logo}}<p translate="no">Jangra Engineering Works<br>{{address}}</p></div>
 <div class="head-row"><h2>Now draw a floor</h2><p class="lead">Drag to build walls. Hang extinguishers. Then move over the floor and see the walk to the nearest one.</p></div>
 <div class="d-bar"><fieldset class="pick d-tools"><legend class="skip-l">Tool</legend><label><input type="radio" name="tool" value="wall"><span>Wall</span></label><label><input type="radio" name="tool" value="door"><span>Rub out</span></label><label><input type="radio" name="tool" value="ext" checked><span>Extinguisher</span></label><label><input type="radio" name="tool" value="walk"><span>Walk</span></label></fieldset>
@@ -23,6 +23,6 @@ css: plan.css,picto.css
 <div class="d-wrap"><canvas class="d-c" tabindex="0" role="application" aria-label="Floor plan. Use the arrow keys to move and Enter to use the tool."></canvas></div>
 <div class="d-foot"><p class="d-say" role="status"></p><div class="d-key"><i class="k1"></i><span>Close</span><i class="k2"></i><span>Near the limit</span><i class="k3"></i><span>Too far</span></div><div class="d-acts"><button class="btn line-b d-undo">Undo</button><button class="btn line-b d-print">Print</button><button class="btn red-b d-add">Add to enquiry</button></div></div>
 </section>
-<section class="rules grey"><h2>Where to hang them</h2>
+<section class="rules yellow"><h2>Where to hang them</h2>
 <ol class="hang"><li><b>By the door</b><span>People head for the way out. Put it on that path, so nobody has to walk back in.</span></li><li><b>In plain sight</b><span>Never behind a door, a curtain or stock. Mark the wall above it.</span></li><li><b>At a height you can lift</b><span>The top no higher than 1.5 m, and the bottom at least 3 cm off the floor.</span></li><li><b>Near the risk, not on it</b><span>Beside the kitchen door, not over the stove. Outside the panel room, not in it.</span></li></ol>
 <p class="after">Fire buckets do not count towards the number. <a href="{{root}}guide.html">Read the fire guide</a></p></section>

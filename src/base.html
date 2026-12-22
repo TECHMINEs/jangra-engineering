@@ -27,8 +27,6 @@
 <symbol id="m-e" viewBox="0 0 100 100"><path class="mk" d="M6 6H94V94H6Z"/><path class="ml" d="M84 15 38 46l14 5-37 35 44-26-14-6Z"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 4 11.600L20 21l1.300-1.300-5.400-5.500A6.500 6.500 0 0 0 10.500 4Zm0 2a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9Z"/></symbol>
 <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path class="w" d="M15.5 8.2q3 3.800 0 7.6l1.5 1.2q4.2-5 0-10ZM18.6 5.7q5 6.3 0 12.6l1.5 1.2q6.2-7.5 0-15Z"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.500 14.300A8.800 8.800 0 0 1 9.700 3.500a8.800 8.800 0 1 0 10.800 10.800Z"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7.200a4.800 4.800 0 1 0 0 9.600 4.800 4.800 0 0 0 0-9.600ZM11 1.500h2v3.300h-2zM11 19.200h2v3.300h-2zM1.500 11h3.300v2H1.500zM19.200 11h3.300v2h-3.300zM3.900 5.300l1.400-1.400 2.300 2.300-1.400 1.400zM16.400 17.800l1.400-1.400 2.300 2.300-1.400 1.400zM3.900 18.700l2.300-2.300 1.400 1.400-2.300 2.300zM16.400 6.200l2.300-2.300 1.400 1.400-2.300 2.300z"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m5.600 4.200 6.400 6.400 6.400-6.400 1.400 1.400-6.400 6.400 6.400 6.400-1.400 1.400-6.400-6.400-6.400 6.400-1.400-1.400 6.400-6.400-6.400-6.400Z"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.500 5 20.500 12l-7 7-1.400-1.400 4.600-4.600H3.500v-2h13.200l-4.600-4.600Z"/></symbol>
 <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2.500 10 8 8 10.300A13 13 0 0 0 13.700 16L16 14l5.500 3-1 4q-.3 1-1.500 1Q11 22 6.500 17.500T2 5q0-1.200 1-1.500Z"/></symbol>
@@ -39,7 +37,8 @@
 <div class="top-tools">
 <button class="icon-b" data-open="search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
 <a class="lang" href="{{switch}}" hreflang="{{lang2}}" lang="{{lang2}}" translate="no">{{lang2name}}</a>
-<button class="icon-b theme" type="button" aria-pressed="false" aria-label="Dark theme"><svg class="moon"><use href="#i-moon"/></svg><svg class="sun"><use href="#i-sun"/></svg></button>
+<button class="icon-b snd" aria-pressed="true" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+<button class="power" role="switch" aria-checked="true" aria-label="Lights"><span class="power-plate"><span class="power-rocker"></span></span></button>
 <a class="list-b" href="{{root}}contact.html"><span>Enquiry</span><b data-count>0</b></a>
 <button class="sos" data-open="sos">Fire now?</button>
 <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
@@ -65,6 +64,7 @@
 <p>Never use a lift. Stay low under smoke.</p></dialog>
 <dialog class="sheet search-box" id="search" aria-label="Search"><form method="dialog"><label class="search-f"><svg><use href="#i-search"/></svg><input type="search" placeholder="Search products, tools and answers" aria-label="Search" autocomplete="off"></label><button class="icon-b x" aria-label="Close"><svg><use href="#i-close"/></svg></button></form><ul class="search-r"></ul></dialog>
 <div class="toast" role="status" aria-live="polite"></div>
+<div class="torch" aria-hidden="true"></div>
 {{scripts}}
 </body>
 </html>

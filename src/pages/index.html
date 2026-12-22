@@ -5,45 +5,73 @@ field: yellow
 js: home.js
 css: home.css
 -->
-<div class="show"><div class="show-pin">
-<section class="hero yellow"><div class="hero-pic"><img src="{{root}}assets/images/products/abc-stored-pressure-5.webp" width="644" height="1200" alt="A red Jangra Fire ABC extinguisher" fetchpriority="high"></div>
-<div class="hero-t"><h1><span class="h-hot">Every fire<br>starts small</span><span class="h-cold" aria-hidden="true">And ends<br>small</span></h1>
-<p class="lead">Jangra Engineering Works makes the extinguisher that reaches it first. Built, filled and serviced in Anand Parbat, New Delhi, since 1965.</p>
+<section class="scene hero yellow" data-mode="pin"><div class="pin">
+<i class="slot s-hero"><img src="{{root}}assets/images/products/abc-stored-pressure-5.webp" width="644" height="1200" alt="A red Jangra Fire ABC extinguisher" fetchpriority="high"></i>
+<h1><span class="h-hot">Every fire<br>starts small</span><span class="h-cold" aria-hidden="true">And ends<br>small</span></h1>
+<div class="hero-text"><p class="lead">Jangra Engineering Works makes the extinguisher that reaches it first. Built, filled and serviced in Anand Parbat, New Delhi, since 1965.</p>
 <div class="btns"><a class="btn" href="{{root}}find.html">Find the right one</a><a class="btn line-b" href="{{root}}products.html">See the range</a></div></div>
-<div class="hero-play" hidden><button class="btn red-b hero-do" type="button"><span>Hold to put it out</span><i></i></button><p class="hero-say" role="status"></p></div>
-</section>
-<section class="inside"><div class="in-pic">{{pic:abc-stored-pressure:big}}</div><div class="in-t"><h2>Look inside</h2>
+<div class="hero-play"><button class="btn red-b hero-do" type="button" hidden><span>Pull the pin</span></button><p class="hero-say" role="status"></p></div>
+</div></section>
+
+<section class="scene ask red" style="--len:170"><div class="pin">
+<i class="slot s-ask"></i>
+<h2 class="mega">What is<br>burning?</h2>
+<p class="lead">The wrong extinguisher can spread a fire. The letter on the label tells you which one to pick up.</p>
+</div></section>
+
+<section class="scene burn burn-a red" id="burn-a" data-edge="none"><div class="pin">
+<div class="big-m">{{mark:a}}</div><i class="slot s-l">{{pic:water-stored-pressure:big}}</i>
+<div class="burn-t"><h3>Wood, paper, cloth</h3><p>Furniture, cartons, curtains, files. They leave glowing embers, so cool them right through.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/water-stored-pressure.html">Water</a><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a><a href="{{root}}products/mechanical-foam.html">Foam</a></p></div>
+</div></section>
+<section class="scene burn burn-b orange" id="burn-b"><div class="pin">
+<div class="big-m">{{mark:b}}</div><i class="slot s-r">{{pic:mechanical-foam:big}}</i>
+<div class="burn-t"><h3>Oil, petrol, paint</h3><p>Burning liquid floats and splashes. Never throw water on it. Smother it instead.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/mechanical-foam.html">Foam</a><a href="{{root}}products/dry-powder-cartridge.html">Dry powder</a><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a></p></div>
+</div></section>
+<section class="scene burn burn-c blue on-dark" id="burn-c" data-edge="gas"><div class="pin">
+<div class="big-m">{{mark:c}}</div><i class="slot s-l">{{pic:dry-powder-cartridge:big}}</i>
+<div class="burn-t"><h3>Gas under pressure</h3><p>LPG, piped gas, cylinders. Shut the valve first if you can reach it. If the gas keeps coming, get out.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/dry-powder-cartridge.html">Dry powder</a><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a><a href="{{root}}products/dry-powder-trolley.html">75 kg trolley</a></p></div>
+</div></section>
+<section class="scene burn burn-e black on-dark" id="burn-e"><div class="pin">
+<div class="big-m">{{mark:e}}</div><i class="slot s-r">{{pic:abc-stored-pressure:big}}</i>
+<div class="burn-t"><h3>Live electrics</h3><p>Panels, sockets, machines. Switch off at the mains if it is safe. Water and foam carry current back to your hands.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a></p><p><a class="btn yellow-b" href="{{root}}find.html">Not sure? Answer three questions</a></p></div>
+</div></section>
+<nav class="burn-nav" aria-label="What is burning?"><a href="#burn-a">{{mark:a}}</a><a href="#burn-b">{{mark:b}}</a><a href="#burn-c">{{mark:c}}</a><a href="#burn-e">{{mark:e}}</a></nav>
+
+<section class="scene apart" data-edge="cloud" style="--len:620"><div class="pin">
+<h2 class="mega apart-h">Look inside</h2><i class="slot s-apart">{{pic:abc-stored-pressure:big}}</i>
+<div class="apart-text">
 <fieldset class="pick"><legend class="skip-l">Type</legend><label><input type="radio" name="apart" value="stored" checked><span>Stored pressure</span></label><label><input type="radio" name="apart" value="cartridge"><span>Gas cartridge</span></label></fieldset>
 <ol class="apart-steps" data-kind="stored"><li class="on"><h3>It waits</h3><p>Sealed, full and quiet, often for years. Then it has to work first time.</p></li><li><h3>Powder below, gas above</h3><p>Nitrogen presses down on the powder at about 14 bar. Squeeze the lever and it drives the powder up the tube and out.</p></li><li><h3>A needle in the green</h3><p>That is the check. If the needle has dropped into the red, the gas has leaked and it needs a recharge.</p></li><li><h3>Built to be opened</h3><p>Valve, tube, hose and seals all come off, so each can be checked, cleaned or changed before the next fill.</p></li></ol>
 <ol class="apart-steps" data-kind="cartridge" hidden><li class="on"><h3>It waits</h3><p>The powder sits loose, under no pressure at all. There is nothing to leak.</p></li><li><h3>The gas has its own bottle</h3><p>A small steel cartridge of CO₂ hangs inside. It stays sealed until you need it.</p></li><li><h3>Strike the knob</h3><p>The knob drives a pin through the seal. The gas rushes out, stirs the powder and pushes it to the nozzle.</p></li><li><h3>Built to be opened</h3><p>Unscrew the cap and everything lifts out. Weigh the cartridge, sift the powder, and it is ready again.</p></li></ol>
+</div></div></section>
+
+<section class="scene range yellow" style="--len:380"><div class="pin">
+<div class="range-h"><h2>From the car to the factory floor</h2><p class="lead">The whole range, drawn to scale. Tap one to turn it around.</p></div>
+<div class="stage-wall"><div class="rule-lines" aria-hidden="true"><i style="--mm:250"><span>25 cm</span></i><i style="--mm:500"><span>50 cm</span></i><i style="--mm:750"><span>75 cm</span></i><i style="--mm:1000"><span>1 metre</span></i></div><div class="stands">{{lineup}}</div></div>
 </div></section>
-<div class="show-gl" aria-hidden="true"></div>
-</div></div>
 
-<section class="burn"><div class="head-row"><h2>What is burning?</h2><p class="lead">The wrong extinguisher can spread a fire. The letter on the label tells you which one to pick up.</p></div>
-<div class="burn-in"><div class="burn-tabs" role="tablist" aria-label="What is burning?"><button type="button" role="tab" id="bt-a" aria-controls="bp-a" aria-selected="true">{{mark:a}}<span>Wood, paper, cloth</span></button><button type="button" role="tab" id="bt-b" aria-controls="bp-b" aria-selected="false" tabindex=-1>{{mark:b}}<span>Oil, petrol, paint</span></button><button type="button" role="tab" id="bt-c" aria-controls="bp-c" aria-selected="false" tabindex=-1>{{mark:c}}<span>Gas under pressure</span></button><button type="button" role="tab" id="bt-e" aria-controls="bp-e" aria-selected="false" tabindex=-1>{{mark:e}}<span>Live electrics</span></button></div>
-<div class="burn-pans">
-<div class="bp on" role="tabpanel" id="bp-a" aria-labelledby="bt-a"><div class="bp-t"><h3>Wood, paper, cloth</h3><p>Furniture, cartons, curtains, files. They leave glowing embers, so cool them right through.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/water-stored-pressure.html">Water</a><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a><a href="{{root}}products/mechanical-foam.html">Foam</a></p></div><div class="bp-p" aria-hidden="true">{{mark:a}}{{pic:water-stored-pressure:big}}</div></div>
-<div class="bp" role="tabpanel" id="bp-b" aria-labelledby="bt-b"><div class="bp-t"><h3>Oil, petrol, paint</h3><p>Burning liquid floats and splashes. Never throw water on it. Smother it instead.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/mechanical-foam.html">Foam</a><a href="{{root}}products/dry-powder-cartridge.html">Dry powder</a><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a></p></div><div class="bp-p" aria-hidden="true">{{mark:b}}{{pic:mechanical-foam:big}}</div></div>
-<div class="bp" role="tabpanel" id="bp-c" aria-labelledby="bt-c"><div class="bp-t"><h3>Gas under pressure</h3><p>LPG, piped gas, cylinders. Shut the valve first if you can reach it. If the gas keeps coming, get out.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/dry-powder-cartridge.html">Dry powder</a><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a><a href="{{root}}products/dry-powder-trolley.html">75 kg trolley</a></p></div><div class="bp-p" aria-hidden="true">{{mark:c}}{{pic:dry-powder-cartridge:big}}</div></div>
-<div class="bp" role="tabpanel" id="bp-e" aria-labelledby="bt-e"><div class="bp-t"><h3>Live electrics</h3><p>Panels, sockets, machines. Switch off at the mains if it is safe. Water and foam carry current back to your hands.</p><p class="reach"><span>Reach for</span><a href="{{root}}products/abc-stored-pressure.html">ABC powder</a></p></div><div class="bp-p" aria-hidden="true">{{mark:e}}{{pic:abc-stored-pressure:big}}</div></div>
-</div></div>
-<p class="burn-go"><a class="go" href="{{root}}find.html">Not sure? Answer three questions<svg><use href="#i-arrow"/></svg></a></p></section>
+<section class="scene try black on-dark" data-edge="none" style="--len:240"><div class="pin">
+<i class="slot s-try">{{pic:abc-stored-pressure:big}}</i>
+<div class="try-in"><h2 class="mega">Now the lights go out</h2><p class="lead">Smoke, noise, no power. Could you still put one out? Practise here first, where nothing can burn. Six fires, a few seconds each.</p><div class="btns"><a class="btn yellow-b" href="{{root}}practise.html">Start practising</a><a class="btn line-b" href="{{root}}practise.html#decide">Fight or leave?</a></div></div>
+</div></section>
 
-<section class="range grey"><div class="head-row"><h2>From the car to the factory floor</h2><p class="lead">The whole range, drawn to scale. Tap one to turn it around.</p></div>
-<div class="stage-wall"><div class="rule-lines" aria-hidden="true"><i style="--mm:250"><span>25 cm</span></i><i style="--mm:500"><span>50 cm</span></i><i style="--mm:750"><span>75 cm</span></i><i style="--mm:1000"><span>1 metre</span></i></div><div class="stands-w" tabindex="0" role="group" aria-label="The range"><div class="stands">{{lineup}}</div></div></div></section>
-
-<div class="dates"><section class="dates-pin"><div class="dates-gl" aria-hidden="true"></div><div class="dates-pic">{{pic:abc-stored-pressure:big}}</div>
-<div class="dates-in"><h2>An extinguisher has a calendar</h2>
-<ol class="cal"><li class="on"><b>90 days</b><span>Look it over. Needle in the green, pin in place, hose whole, no dents.</span></li><li><b>1 year</b><span>A full service by a trained person, written on the tag.</span></li><li><b>3 or 5 years</b><span>Empty, pressure test and refill. Which one depends on the type.</span></li><li><b>10 years</b><span>Retire it, and start again with a new one.</span></li></ol>
-<div class="btns"><a class="btn" href="{{root}}service.html#dates">Work out my dates</a><a class="btn line-b" href="{{root}}notice.html">Make a wall notice</a></div></div></section></div>
-
-<section class="try black on-dark"><div class="try-t"><h2>Could you put one out?</h2><p class="lead">Six fires. For each one, choose what to do before it grows. Then pull the pin, aim at the base and sweep.</p><div class="btns"><a class="btn yellow-b" href="{{root}}practise.html">Start practising</a><a class="btn line-b" href="{{root}}practise.html#decide">Fight or leave?</a></div></div><div class="try-p">{{pic:abc-stored-pressure:big}}</div></section>
-
-<section class="quick"><div class="quick-l"><h2>How many do you need?</h2>
+<section class="scene quick blue on-dark" style="--len:200"><div class="pin">
+<div class="quick-l"><h2>How many do you need?</h2>
 <p class="quick-c"><b class="quick-n">2</b><span>at least, on this floor</span></p>
 <label class="field"><span>Floor area: <b class="quick-a">600</b> m²</span><input type="range" id="q-area" min="50" max="3000" step="50" value="600"></label>
 <fieldset class="pick"><legend>What kind of place?</legend><label><input type="radio" name="q-risk" value="low" checked><span>Office, school, hotel</span></label><label><input type="radio" name="q-risk" value="mid"><span>Shop, store, workshop</span></label><label><input type="radio" name="q-risk" value="high"><span>Paint, fuel, woodwork</span></label></fieldset>
-<p><a class="go quick-go" href="{{root}}plan.html#count">Plan the whole building<svg><use href="#i-arrow"/></svg></a></p></div><div class="quick-gl" aria-hidden="true"></div></section>
+<p><a class="go quick-go" href="{{root}}plan.html#count">Plan the whole building<svg><use href="#i-arrow"/></svg></a></p></div>
+<i class="slot s-slab"></i>
+</div></section>
 
-<section class="works yellow"><div class="works-t"><h2>Anand Parbat, since 1965</h2><p class="lead">The name on the oval is the name on the door. Jangra Engineering Works makes the cylinder, puts its own label on it, fills it, and services it when it comes back.</p><div class="btns"><a class="btn red-b" href="{{root}}contact.html">Ask for a price</a><a class="btn line-b" href="{{root}}about.html">About the works</a></div></div><div class="works-p">{{pic:abc-stored-pressure:big}}</div></section>
+<section class="scene dates grey" style="--len:520"><div class="pin">
+<i class="slot s-gauge">{{pic:abc-stored-pressure:big}}</i>
+<div class="dates-in"><h2>An extinguisher has a calendar</h2>
+<ol class="cal"><li class="on"><b>90 days</b><span>Look it over. Needle in the green, pin in place, hose whole, no dents.</span></li><li><b>1 year</b><span>A full service by a trained person, written on the tag.</span></li><li><b>3 or 5 years</b><span>Empty, pressure test and refill. Which one depends on the type.</span></li><li><b>10 years</b><span>Retire it, and start again with a new one.</span></li></ol>
+<div class="btns"><a class="btn" href="{{root}}service.html#dates">Work out my dates</a><a class="btn line-b" href="{{root}}notice.html">Make a wall notice</a></div></div>
+</div></section>
+
+<section class="scene works yellow" data-edge="flame" style="--len:170"><div class="pin">
+<h2 class="mega">Anand Parbat,<br>since 1965</h2><i class="slot s-works">{{pic:abc-stored-pressure:big}}</i>
+<div class="works-in"><p class="lead">The name on the oval is the name on the door. Jangra Engineering Works makes the cylinder, puts its own label on it, fills it, and services it when it comes back.</p><div class="btns"><a class="btn red-b" href="{{root}}contact.html">Ask for a price</a><a class="btn line-b" href="{{root}}about.html">About the works</a></div></div>
+</div></section>

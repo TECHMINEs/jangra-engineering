@@ -1,34 +1,19 @@
-// Four trades, shown on the real thing: its parts, its filling, its gauge, and the sizes that go out of the door.
-import { $, $$ } from './site.js';
-const box = $('.ab-stage'), items = $$('.trades li'); let now = 'make', kick = () => { };
-const pick = k => { now = k; items.forEach(l => { const b = $('button', l), on = b.dataset.do === k; l.classList.toggle('on', on); box.classList.toggle('close', now === 'serve'); b.setAttribute('aria-pressed', on); }); kick(); };
-items.forEach(l => { $('button', l).onclick = () => pick($('button', l).dataset.do); });
-
-async function start({ THREE, make, Stage, fonts, damp, clamp, shadow, turntable }) {
-  await fonts();
-  const canvas = document.createElement('canvas'); box.append(canvas);
-  const stage = new Stage(canvas), { scene, camera } = stage, rig = new THREE.Group(), x = make('abc-stored-pressure', 5), sh = shadow(4.4, 2.4); rig.add(x.root); scene.add(rig, sh);
-  x.root.updateMatrixWorld(true); const eye = x.head.needle.getWorldPosition(new THREE.Vector3()), side = [], agent = x.parts.agent.children[0];
-  // What each trade looks like: apart, see-through, powder level, gauge, how tall a view, the height it looks at, and the other sizes beside it.
-  const LOOK = {
-    make: { ex: 1, xr: 0, lv: 1, pr: 1, tall: 9.4, y: 3.1, sd: 0, ry: -.3 }, fill: { ex: 0, xr: 1, lv: 1, pr: 1, tall: 6.4, y: 2.75, sd: 0, ry: .1 },
-    serve: { ex: 0, xr: 0, lv: 1, pr: 1, tall: 3.1, y: eye.y - .1, sd: 0, ry: 0 }, send: { ex: 0, xr: 0, lv: 1, pr: 1, tall: 7.2, y: 2.5, sd: 1, ry: -.12 },
-  };
-  const s = { ...LOOK.make, ex: 0, tall: 6.4, y: 2.75 }, st = { ry: 0, rx: 0, vy: 0, held: false }; let last = now;
-  turntable(box, st, () => stage.kick());
-  stage.frame = dt => {
-    if (now !== last) { last = now; st.ry = ((st.ry + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; if (now === 'fill') s.lv = .02; if (now === 'serve') s.pr = 0; }
-    const L = LOOK[now]; for (const k in L) s[k] = damp(s[k], L[k], k === 'lv' || k === 'pr' ? 1.5 : 4.5, dt);
-    if (!st.held) { st.ry += st.vy; st.vy *= Math.exp(-3.2 * dt); st.ry = damp(st.ry, 0, now === 'serve' ? 2 : .35, dt); }
-    x.explode(s.ex < .003 ? 0 : s.ex); x.xray(s.xr < .004 ? 0 : s.xr); agent.scale.y = Math.max(.02, s.lv); x.setPressure(s.pr); rig.rotation.y = s.ry + st.ry;
-    const wide = Math.max(s.tall, (s.sd > .02 ? 9.3 * s.sd : now === 'serve' ? 3 : 5.4) / camera.aspect), D = wide / 2 / Math.tan(camera.fov * Math.PI / 360), cx = clamp((5 - s.tall) / 2) * .12 + s.sd * .28;
-    camera.position.set(cx, s.y + D * .06, D); camera.lookAt(cx, s.y, 0); sh.material.opacity = clamp(1 - s.ex * 1.4) * clamp((s.tall - 2) / 3);
-    for (const [m, to, sw] of side) { const f = s.sd; m.root.visible = sw.visible = f > .02; m.root.position.set(to * (.45 + .55 * f), 0, -2.4 * (1 - f) - .4); m.root.scale.setScalar(Math.max(.001, f)); m.root.rotation.y = s.ry; sw.position.x = m.root.position.x; sw.position.z = m.root.position.z; sw.material.opacity = f; }
-    return Object.keys(L).some(k => Math.abs(s[k] - L[k]) > .003) || st.held || Math.abs(st.vy) > .0005 || Math.abs(st.ry) > .004 ? undefined : false;
-  };
-  x.parts.agent.visible = x.parts.tube.visible = true; await stage.renderer.compileAsync(scene, camera).catch(() => { });
-  stage.frame(.016); stage.draw(); box.classList.add('ready'); kick = () => stage.kick(); kick();
-  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 500);
-  for (const [size, to] of [[2, -2.5], [10, 2.7]]) idle(() => { const m = make('abc-stored-pressure', size), w = shadow(m.R * 5.4, m.R * 3); m.root.visible = w.visible = false; scene.add(m.root, w); side.push([m, to, w]); kick(); });
-}
-if (document.documentElement.classList.contains('film-ok')) import('./3d/stage.js').then(start).catch(e => { console.error(e); box.classList.remove('ready'); });
+// A bare red cylinder, and the firm's own label to wrap round it.
+import { pictures } from './picto.js';
+import { $, T, sound, still, product, picOf } from './site.js';
+pictures(document.querySelector('.four'), ['make', 'fill', 'serve', 'send']);
+const box = $('.ab-stage'), range = $('input', box), say = $('.ab-say');
+import('./3d/stage.js').then(async ({ THREE, make, Stage, fonts, damp, clamp, shadow }) => {
+  await fonts(); const { wrapLabel } = await import('./labels.js'), stage = new Stage($('canvas', box)), { scene, camera } = stage, rig = new THREE.Group(), x = make('abc-stored-pressure', 5); scene.add(rig); rig.add(x.root, shadow(4.4, 2.4));
+  const lab = [], R = x.R, LH = R * 1.36, y0 = .72 + LH / 2 + .06, art = wrapLabel(); x.parts.body.traverse(o => { if (o.isMesh && o.material.map && o.geometry.boundingBox === null) o.geometry.computeBoundingBox(); if (o.isMesh && o.material.map) { const b = new THREE.Box3().setFromObject(o), h = b.getCenter(new THREE.Vector3()).y; if (Math.abs(h - y0) < .15) lab.push(o); } }); lab.forEach(o => { o.visible = false; });
+  // The sheet: flat to begin with, then rolled round the body from its middle outwards.
+  const w = LH * art.width / art.height, tex = new THREE.CanvasTexture(art); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; const geo = new THREE.PlaneGeometry(w, LH, 90, 1), flat = geo.attributes.position.array.slice(), sheet = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: .42, side: THREE.DoubleSide })); rig.add(sheet);
+  const s = { t: 0, want: still ? 1 : 0, ry: 0, vy: 0, done: false }; let id = null, px = 0, own = false;
+  const bend = t => { const p = geo.attributes.position, r = R + .012, z0 = (1 - Math.min(1, t * 2.2)) * 2.6 + r, roll = clamp((t - .3) / .7) * w / 2, wave = 1 - clamp(t * 1.4); for (let i = 0; i < p.count; i++) { const X = flat[i * 3], Y = flat[i * 3 + 1], a = Math.min(Math.abs(X), roll), g = Math.sign(X), th = a / r, rest = Math.abs(X) - a, bx = Math.sin(th) * r + Math.cos(th) * rest, bz = Math.cos(th) * r - Math.sin(th) * rest; p.setXYZ(i, g * bx, Y, bz - r + z0 + Math.sin(X * 1.6 + s.clock * 2) * .09 * wave); } p.needsUpdate = true; geo.computeVertexNormals(); sheet.position.set((1 - Math.min(1, t * 2.2)) * -1.6, y0 + (1 - Math.min(1, t * 2.2)) * .9, 0); sheet.rotation.z = (1 - Math.min(1, t * 2)) * -.16; };
+  stage.resized = () => { const D = Math.max(x.height * 1.34, 7.4 / camera.aspect) / 2 / Math.tan(camera.fov * Math.PI / 360); camera.position.set(0, x.height * .5 + D * .06, D); camera.lookAt(0, x.height * .5, 0); }; stage.resized(); s.clock = 0;
+  stage.frame = (dt, t) => { s.clock = still ? 0 : t; s.t = damp(s.t, s.want, 7, dt); bend(s.t); if (id == null && s.done) { s.ry += s.vy; if (s.free != null) s.free = s.ry; s.vy *= Math.exp(-3 * dt); } if (s.want > .97 && !s.done) { s.done = true; if (!own || id == null) s.ry -= Math.PI * 2; sound.click(500, .05, .12); say.textContent = T('Done. Now turn it round.'); } if (s.want < .9 && s.done) { s.done = false; say.textContent = T('Drag the label on to the cylinder'); } if (id == null && Math.abs(s.vy) < .002) s.ry = damp(s.ry, s.free ?? 0, 1.9, dt); rig.rotation.y = s.ry - .1; return s.want < 1 || Math.abs(s.t - s.want) > .001 || Math.abs(s.vy) > .0005 || Math.abs(s.ry - (s.free ?? 0)) > .002 || id != null; };
+  range.oninput = () => { s.want = range.value / 100; own = true; stage.kick(); };
+  box.addEventListener('pointerdown', e => { if (e.target === range || e.button) return; id = e.pointerId; px = e.clientX; own = true; stage.kick(); }); addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - px; px = e.clientX; if (s.done) { s.vy = dx * .009; s.ry += s.vy; s.free = s.ry; } else { s.want = clamp(s.want + Math.abs(dx) / stage.w * 1.5); range.value = s.want * 100; } stage.kick(); }, { passive: true }); const up = e => { if (e.pointerId === id) { id = null; if (s.want > .8) { s.want = 1; range.value = 100; } stage.kick(); } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  // If nobody touches it, it does it once by itself.
+  setTimeout(() => { if (!own) { s.want = 1; range.value = 100; stage.kick(); } }, 5200);
+}).catch(e => { console.error(e); say.hidden = range.hidden = true; const p = product('abc-stored-pressure'); box.insertAdjacentHTML('beforeend', `<img class="ab-still" src="${picOf(p, 5)}" alt="">`); });

@@ -1,16 +1,16 @@
 <!--
 title: Time your fire drill
 desc: Sound the alarm on your phone, tap once for each person who comes out, and print the drill record.
-field: yellow
+field: red
 js: drill.js
 css: picto.css,drill.css
 -->
-<section class="dr yellow" data-at="set"><div class="dr-set"><h1>Time your drill</h1><p class="lead">Say how many people are inside, sound the alarm, and tap once for each one who comes out.</p>
-<form class="dr-f"><label class="field dr-k"><span>How many people are inside?</span><span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><input type="number" name="n" value="20" min="1" max="999" inputmode="numeric"><button type="button" data-q="1" aria-label="One more">+</button></span></label><label class="field"><span>Name of the place</span><input type="text" name="p" maxlength="60" autocomplete="organization"></label><button class="btn red-b dr-go" type="submit">Sound the alarm</button></form><p class="dr-h">Warn your neighbours first. Your phone will be loud.</p></div>
+<section class="dr red on-dark" data-at="set"><div class="dr-set"><h1>Time your drill</h1><p class="lead">Say how many people are inside, sound the alarm, and tap once for each one who comes out.</p>
+<form class="dr-f"><label class="field dr-k"><span>How many people are inside?</span><span class="qty"><button type="button" data-q="-1" aria-label="One fewer">−</button><input type="number" name="n" value="20" min="1" max="999" inputmode="numeric"><button type="button" data-q="1" aria-label="One more">+</button></span></label><label class="field"><span>Name of the place</span><input type="text" name="p" maxlength="60" autocomplete="organization"></label><button class="btn yellow-b dr-go" type="submit">Sound the alarm</button></form><p class="dr-h">Warn your neighbours first. Your phone will be loud.</p></div>
 <div class="dr-run"><div class="dr-t"><p class="dr-c" role="timer" translate="no">0:00</p><div class="dr-p" aria-hidden="true"></div></div>
 <button class="dr-tap" type="button"><span class="dr-n" translate="no"></span><span>One more is out</span></button>
 <div class="dr-x"><button class="btn line-b dr-undo" type="button">Take one back</button><button class="btn line-b dr-mute" type="button">Silence the alarm</button><button class="btn line-b dr-stop" type="button">Stop the drill</button></div></div>
 <div class="dr-res" aria-live="polite"></div></section>
-<section class="dr-log" hidden><div class="head-row"><h2>Your drills</h2><p class="lead">Kept on this device only. The shorter the bar, the better.</p></div><ul class="dr-l"></ul></section>
-<section class="dr-look grey"><div class="head-row"><h2>What to watch for</h2><p class="lead">Ask your fire officer how often to hold one.</p></div><ol class="dr-w"><li><b>Doors shut</b>The last one out of a room shuts its door. It holds back smoke.</li><li><b>Stairs, not the lift</b>A lift can stop between floors, or open on the fire.</li><li><b>One meeting point</b>Away from the building, and clear of the road the fire engine needs.</li><li><b>Heads counted</b>Someone holds the list. Visitors and cleaners are on it too.</li></ol><div class="btns"><a class="btn" href="{{root}}notice.html">Make a wall notice</a><a class="btn line-b" href="{{root}}plan.html">Plan a building</a></div></section>
+<section class="dr-log yellow" data-edge="flame" hidden><div class="head-row"><h2>Your drills</h2><p class="lead">Kept on this device only. The shorter the bar, the better.</p></div><ul class="dr-l"></ul></section>
+<section class="dr-look grey" data-edge="shapes"><div class="head-row"><h2>What to watch for</h2><p class="lead">Ask your fire officer how often to hold one.</p></div><ol class="dr-w"><li><b>Doors shut</b>The last one out of a room shuts its door. It holds back smoke.</li><li><b>Stairs, not the lift</b>A lift can stop between floors, or open on the fire.</li><li><b>One meeting point</b>Away from the building, and clear of the road the fire engine needs.</li><li><b>Heads counted</b>Someone holds the list. Visitors and cleaners are on it too.</li></ol><div class="btns"><a class="btn" href="{{root}}notice.html">Make a wall notice</a><a class="btn line-b" href="{{root}}plan.html">Plan a building</a></div></section>
 <div class="dr-pr"><header>{{logo}}<p translate="no">Jangra Engineering Works<br>{{address}}</p></header><div class="dr-a4"></div></div>

@@ -1,138 +1,170 @@
-// The home page extinguisher. It puts out a small fire, then opens up as the page moves, and turns up once more to show its gauge.
-// One canvas does it all. It lives inside the pinned windows, so the page and the picture always move as one.
+// The home page film: one extinguisher, followed from scene to scene as the page scrolls.
+// It works the whole way down. Hold anywhere empty and it sprays at the pointer.
 import { THREE, make, Stage, fonts, damp, clamp, shadow } from './stage.js';
 import { FX, COLS } from './fx.js';
+import { slab } from './slab.js';
+import { world } from '../world.js';
 import { $, $$, T, sound } from '../site.js';
 
-const TAU = Math.PI * 2, ease = f => f * f * (3 - 2 * f), mix = (a, b, f) => a + (b - a) * f;
+const TAU = Math.PI * 2, ABC = 'abc-stored-pressure', ease = f => f * f * f * (f * (f * 6 - 15) + 10);
 
 export async function film() {
   await fonts();
-  const html = document.documentElement, show = $('.show'), showBox = $('.show-gl'), dates = $('.dates'), dateBox = $('.dates-gl'), hero = $('.hero'), title = $('h1', hero);
-  const canvas = document.createElement('canvas'); showBox.append(canvas);
-  const stage = new Stage(canvas, { fov: 12 }), { scene, camera } = stage; new ResizeObserver(() => stage.size()).observe(dateBox);
+  const box = document.createElement('div'); box.className = 'film'; box.append(document.createElement('canvas')); box.setAttribute('aria-hidden', 'true'); $('main').prepend(box);
+  const stage = new Stage(box.firstChild, { fov: 12 }), { scene, camera } = stage, hero = $('.hero');
   const rig = new THREE.Group(); rig.rotation.order = 'ZXY'; scene.add(rig); const sh = shadow(4.2, 2.2); rig.add(sh);
+  const torch = new THREE.PointLight(0xfff0c8, 0, 0, 0); scene.add(torch);
+  const bin = {}, get = (id, size) => { const k = id + size; if (!bin[k]) { const m = bin[k] = make(id, size); m.root.visible = false; rig.add(m.root); if (m.head?.needle) { m.root.updateMatrixWorld(true); m.eye = m.root.worldToLocal(m.head.needle.getWorldPosition(new THREE.Vector3())); } } return bin[k]; };
+  let x = get(ABC, 5); x.root.visible = true; const floor3 = slab(scene);
+
   const fx = new FX(stage), { want, heat, P } = fx;
+  const agent = () => x.kind.startsWith('water') ? 1 : x.kind.includes('foam') ? 2 : 0;
+  const puff = (...a) => fx.puff(agent(), ...a);
 
-  /* The two that can stand here */
-  const made = {}, get = (id, size) => made[id] ||= (() => { const m = make(id, size); m.root.visible = false; rig.add(m.root); return m; })();
-  const abc = get('abc-stored-pressure', 5); let x = abc; x.root.visible = true; abc.root.updateMatrixWorld(true); const eye = abc.root.worldToLocal(abc.head.needle.getWorldPosition(new THREE.Vector3()));
+  /* The shot list. Each key says where the extinguisher stands and how, at one point of the scroll. */
+  const S = Object.fromEntries(['hero', 'ask', 'burn-a', 'burn-b', 'burn-c', 'burn-e', 'apart', 'range', 'try', 'quick', 'dates', 'works'].map(k => [k, $('.scene.' + k)])), slotOf = k => $('.slot', S[k]);
+  const inside = { stored: [[0, 0, .5, 1.12, -.25], [0, 1, .42, 1.1, .1], [0, 0, .86, .5, .12], [1, 0, .56, 1.72, -.2]], cartridge: [[0, 0, .5, 1.12, -.25], [0, 1, .5, 1.1, .1], [0, 0, .9, .44, .2], [1, 0, .58, 1.66, -.2]] };
+  let K = [], at = {}, kind = 'stored', H = 1, W = 1, slim = false, stand;
+  const plan = () => {
+    H = innerHeight; W = stage.w; at.span = $('.stands').scrollWidth; slim = W < 820 || W / H < 1; K = []; let Y = 0;
+    for (const k in S) { const r = S[k].getBoundingClientRect(); at[k] = [r.top + scrollY, r.top + scrollY + Math.max(0, r.height - H)]; }
+    const key = (y, slot, o) => K.push({ y, slot, id: ABC, size: 5, ay: .5, show: 1, yaw: 0, roll: 0, tilt: .06, ex: 0, xr: 0, pr: 1, sh: 0, bare: 0, k: 9, ...o, yaw: Y + (o.yaw || 0) });
+    const hold = (k, o, d = .3) => { key(at[k][0], slotOf(k), o); key(at[k][1], slotOf(k), { ...o, yaw: (o.yaw || 0) + d }); };
+    hold('hero', { yaw: -.1, sh: 1 }, 0); Y += TAU;
+    hold('ask', { yaw: -.5, roll: slim ? .12 : .2, tilt: .2 }, .7); Y += TAU;
+    hold('burn-a', { id: 'water-stored-pressure', size: 9, yaw: -.2, roll: -.06 }); Y -= TAU;
+    hold('burn-b', { id: 'mechanical-foam', size: 9, yaw: -.3, roll: .06 }); Y += TAU;
+    hold('burn-c', { id: 'dry-powder-cartridge', size: 10, yaw: -.2, roll: -.06 }); Y -= TAU;
+    hold('burn-e', { yaw: -.2, roll: .06 }); Y += TAU;
+    const [a, b] = at.apart, step = (b - a) / 4, who = kind === 'stored' ? {} : { id: 'dry-powder-cartridge', size: 10 };
+    inside[kind].forEach(([ex, xr, ay, show, yaw], i) => { const o = { ...who, ex, xr, ay, show, yaw, fit: 1, free: 1 }; key(a + step * i, slotOf('apart'), o); key(a + step * (i + (i < 3 ? .58 : 1)), slotOf('apart'), { ...o, yaw: yaw + .12 }); });
+    Y += TAU; key(at.range[0], stand, { sh: 1, yaw: 0, k: 16 }); key(at.range[1], stand, { sh: 1, yaw: 0, k: 16 }); Y -= TAU;
+    hold('try', { yaw: -.4, tilt: .1 }, .7); Y += TAU;
+    const q = at.quick, land = { yaw: .5, tilt: .62, slab: 1, k: 12 }; key(q[0] + H * .1, slotOf('quick'), land); key(q[1], slotOf('quick'), land); Y -= TAU;
+    const d = at.dates, ds = (d[1] - d[0]) / 4; [1, .78, .5, 0].forEach((pr, i) => { const o = { eye: 1, show: slim ? .19 : .165, bare: 1, yaw: -.26 + i * .17, tilt: .02, pr }; key(d[0] + ds * i, slotOf('dates'), o); key(d[0] + ds * (i + (i < 3 ? .6 : 1)), slotOf('dates'), o); }); Y += TAU;
+    hold('works', { yaw: -.12, sh: 1 }, .15);
+  };
+  const rect = el => el.getBoundingClientRect();
+  const poseOf = k => {
+    const m = get(k.id, k.size), r = rect(k.slot);
+    if (k.slab) { const f = floor3.first(); return { x: f.p.x, y: f.p.y, z: f.p.z, s: f.s / m.height, ay: 0, ax: 0, az: 0 }; }
+    const show = k.fit ? Math.max(k.show, m.width * (k.ex ? 1.2 : 1.06) / m.height * r.height / r.width * (k.show < 1 ? .4 : 1)) : k.show;
+    return { x: r.left + r.width / 2 - W / 2, y: stage.h / 2 - r.top - r.height / 2, z: 0, s: r.height / (show * m.height), ay: k.eye ? m.eye.y : k.ay * m.height, ax: k.eye ? m.eye.x : 0, az: k.eye ? m.eye.z : 0 };
+  };
 
-  /* A waste bin for the fire to sit in */
-  const bin = new THREE.Group(), tin = new THREE.MeshPhysicalMaterial({ color: 0x24262a, roughness: .5, metalness: .35, clearcoat: .3 }), turned = p => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), 64);
-  bin.add(new THREE.Mesh(turned([[0, 0], [.94, 0], [.98, .05], [1.22, 2.5]]), tin), new THREE.Mesh(turned([[1.2, 2.46], [1.28, 2.46], [1.3, 2.52], [1.28, 2.6], [1.21, 2.6]]), tin), new THREE.Mesh(new THREE.CircleGeometry(1.22, 48).rotateX(-Math.PI / 2).translate(0, 2.44, 0), new THREE.MeshBasicMaterial({ color: 0x0c0c0e })), shadow(3.6, 2.1)); scene.add(bin);
-
-  /* Where things stand, measured once per resize */
-  let W = 1, H = 1, slim = false, top = 0, dTop = 0, dLen = 1, where = 'show', kind = 'stored', snap = true, q = 0;
-  const upright = matchMedia('(max-width:900px) and (min-height:501px),(max-aspect-ratio:5/4)'); // The same line home.css draws.
-  const rectTop = el => el.getBoundingClientRect().top + scrollY, bar = () => $('.top').offsetHeight;
+  /* Sizes */
+  let fl = 0, zone = [0, 1], fh = 100; const st = { x: 0, y: 0, z: 0, s: 1, yaw: 0, roll: 0, tilt: 0, ex: 0, xr: 0, pr: 1, ay: 0, ax: 0, az: 0, sh: 1, first: true, ry: 0, vy: 0, px: 0, py: 0, dark: 0 };
   stage.resized = () => {
-    W = stage.w; H = stage.h; slim = upright.matches; const D = H / 2 / Math.tan(camera.fov * Math.PI / 360); camera.near = D * .12; camera.far = D * 3; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); fx.size(); measure(); if (!slim && where === 'show') share(); snap = true;
+    const { w, h } = stage; const D = h / 2 / Math.tan(camera.fov * Math.PI / 360); camera.near = D * .12; camera.far = D * 3; camera.position.set(0, 0, D); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+    fx.size(); if (stage.ready) { plan(); st.first = true; }
   };
-  // In a wide window the bin and the extinguisher share whatever room is left between the words and the button, however large that window is.
-  let wideP = { x: .7, y: .925, tall: .8, at: 0, yaw: -.1, tilt: .06 }, binX = 0;
-  const words = () => { let r = 0; const g = document.createRange(), left = canvas.getBoundingClientRect().left; for (const e of $$('.h-hot,.h-cold,.lead,.btns a', hero)) { g.selectNodeContents(e); for (const q of g.getClientRects()) r = Math.max(r, q.right); if (e.matches('a')) r = Math.max(r, e.getBoundingClientRect().right); } return r - left; };
-  const share = () => { const from = words() + 26, to = play.getBoundingClientRect().left - canvas.getBoundingClientRect().left - 14, h = abc.height, u = Math.min(H * .8 / h, (to - from) / 4.62), x = Math.min(W * .7, to - u * .95), low = x - u * 2.7, mid = x - Math.max(W * .185, u * 2.7); wideP = { ...wideP, x: x / W, tall: u * h / H }; binX = Math.min(low, Math.max(mid, from + u * .97)); };
-  const measure = () => { top = rectTop(show) - bar(); dTop = rectTop(dates) - bar(); dLen = Math.max(1, dates.offsetHeight - $('.dates-pin').offsetHeight); };
-  new ResizeObserver(() => { measure(); stage.kick(); }).observe($('main'));
-
-  /* Poses. x and y are shares of the window, tall is how much of it the whole extinguisher would fill, at is the height on it that sits at y. */
-  const heroPose = () => slim ? { x: .74, y: .845, tall: .42, at: 0, yaw: -.1, tilt: .06 } : wideP;
-  const INSIDE = {
-    stored: [{ tall: .84, at: .5, yaw: -.25 }, { tall: .88, at: .5, xr: 1, yaw: .1 }, { tall: 2.1, at: .84, yaw: .05 }, { tall: .49, at: .6, ex: 1, yaw: -.2 }],
-    cartridge: [{ tall: .84, at: .5, yaw: -.25 }, { tall: .88, at: .5, xr: 1, yaw: .1 }, { tall: 2.1, at: .88, yaw: .15 }, { tall: .5, at: .6, ex: 1, yaw: -.2 }],
-  };
-  const inPose = i => { const p = INSIDE[kind][i]; return { x: slim ? .5 : .69, y: slim ? .3 : .5, tilt: .06, ...p, tall: slim ? p.tall * .56 : p.tall }; };
-  const KEYS = ['x', 'y', 'tall', 'at', 'yaw', 'tilt', 'ex', 'xr'], blend = (a, b, f) => Object.fromEntries(KEYS.map(k => [k, mix(a[k] || 0, b[k] || 0, f)]));
-  const STEP = .8;
-  const pose = () => {
-    if (where === 'dates') return { x: slim ? .5 : .74, y: .5, tall: slim ? 5.6 : 5.2 * Math.min(1, W / H / 1.8), at: eye.y / abc.height, yaw: -.1, tilt: .02, ex: 0, xr: 0 };
-    if (q < 1) return blend(heroPose(), { ...inPose(0), yaw: inPose(0).yaw + TAU }, ease(clamp((q - .06) / .88)));
-    const s = Math.min(3.999, (q - 1) / STEP), i = Math.floor(s), f = i < 3 ? ease(clamp((s - i - .55) / .45)) : 0, p = blend(inPose(i), inPose(Math.min(3, i + 1)), f); p.yaw += TAU; return p;
-  };
-
-  /* The fire. Press and hold, on the button or on the extinguisher: the pin comes out and it sprays, in one move. */
-  const play = $('.hero-play'), btn = $('.hero-do'), say = $('.hero-say');
-  const LINES = { ready: [T('Hold to put it out'), T('This one works.')], out: [T('Light it again'), T('Out. That is what the first minute is for.')], empty: [T('Recharge it'), T('Empty. In real life, this is when you leave.')] };
-  const s = { mode: '', pin: true, w: 0, lever: 0, spray: false, auto: true, charge: 1, least: 0, down: false }, aim = { x: 0, y: 0 }, hand = { x: 0, y: 0 }; let zone = [0, 1], floor = 0, fh = 100;
-  const set = m => { s.mode = m; $('span', btn).textContent = LINES[m][0]; say.textContent = LINES[m][1]; };
-  const inHero = () => where === 'show' && q < .5;
-  const press = auto => {
-    if (!inHero()) return; s.down = true; s.auto = auto;
-    if (s.mode !== 'ready') { want.fill(1); s.charge = 1; s.pin = true; abc.parts.pin.visible = true; abc.parts.pin.position.copy(pinHome); abc.parts.pin.rotation.set(0, 0, 0); s.fall = null; set('ready'); title.classList.remove('calm'); s.down = false; stage.kick(); return; }
-    if (s.pin) { s.pin = false; s.fall = 0; sound.click(2600, .05); }
-    s.spray = true; s.least = 1.1; btn.classList.add('down'); sound.spray(true); stage.kick();
-  };
-  const stop = () => { s.spray = false; s.down = false; sound.spray(false); btn.classList.remove('down'); };
-  const pinHome = abc.parts.pin.position.clone();
-  btn.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); btn.setPointerCapture?.(e.pointerId); press(true); });
-  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } }); btn.addEventListener('keyup', () => { s.down = false; });
-  btn.addEventListener('blur', () => { s.down = false; }); for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { s.down = false; turn.held = false; });
-  for (const n of ['selectstart', 'dragstart', 'contextmenu']) hero.addEventListener(n, e => { if (n !== 'contextmenu' || s.down) e.preventDefault(); });
-
-  /* Hands on it: spray in the first scene, turn it round in the second */
-  const turn = { ry: 0, vy: 0, held: false, at: 0 }, spot = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, r.bottom - e.clientY]; }, mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  const over = (a, b) => { const c = rig.position.x + W / 2, u = rig.scale.x; return Math.abs(a - c) < abc.width * u * .6 && b > H * .04 && b < rig.position.y + H / 2 + abc.height * u; };
-  hero.addEventListener('pointermove', e => { const [a, b] = spot(e); hero.style.cursor = e.pointerType === 'mouse' && s.mode === 'ready' && over(a, b) ? 'pointer' : ''; if (s.spray && !s.auto) { aim.x = a; aim.y = b; } }, { passive: true });
-  hero.addEventListener('pointerdown', e => { if (e.button || e.pointerType !== 'mouse' || e.target.closest('a,button')) return; const [a, b] = spot(e); if (s.mode === 'ready' && over(a, b)) { e.preventDefault(); press(true); } });
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - .5; mouse.y = .5 - e.clientY / innerHeight; } if (turn.held) { turn.vy = (e.clientX - turn.at) * .009; turn.ry += turn.vy; turn.at = e.clientX; } if (stage.on) stage.kick(); }, { passive: true });
-  $('.inside').addEventListener('pointerdown', e => { if (e.button || e.target.closest('label,a,button')) return; turn.held = true; turn.at = e.clientX; stage.kick(); });
-
-  /* The words that go with it */
-  const cal = $$('.cal li'), steps = () => $$('.apart-steps:not([hidden]) li'); let was = {};
-  const mark = (key, els, i) => { if (was[key] === i) return; was[key] = i; els().forEach((e, j) => e.classList.toggle('on', j === i)); };
-  $$('input[name=apart]').forEach(i => { i.onchange = () => { kind = i.value; $$('.apart-steps').forEach(o => { o.hidden = o.dataset.kind !== kind; }); was.in = -1; stage.kick(); }; });
-
-  /* Follow the page */
-  const follow = () => {
-    const y = scrollY, next = y > dTop - innerHeight * 1.1 ? 'dates' : 'show'; if (next !== where) { where = next; (where === 'dates' ? dateBox : showBox).append(canvas); stage.size(); snap = true; }
-    const old = q; q = clamp((y - top) / H, 0, 5); if (where === 'show') { hero.style.transform = `translate3d(0,${(-Math.min(1.02, q) * 100).toFixed(3)}%,0)`; hero.style.visibility = q > 1.01 ? 'hidden' : ''; play.style.visibility = q > .5 ? 'hidden' : ''; const d = (q - old) * H; if (d) P.forEach(p => { if (p.l > 0) p.y += d; }); if (q > .5 && s.spray) stop(); mark('in', steps, clamp(Math.floor((q - 1) / STEP + .22), 0, 3)); }
-    else mark('cal', () => cal, clamp(Math.floor((y - dTop) / dLen * 4), 0, 3));
-  };
-  addEventListener('scroll', () => { follow(); stage.kick(); }, { passive: true });
-
-  const v = new THREE.Vector3(), quat = new THREE.Quaternion(), scr = p => { v.copy(p).applyMatrix4(x.root.matrixWorld).project(camera); return [(v.x + 1) / 2 * W, (v.y + 1) / 2 * H]; };
-  let clock = 0, pr = 1;
+  stand = $(`.stand[href*="${ABC}"][href$="size=5"]`); stand?.classList.add('live'); stage.ready = true; stage.resized();
+  new ResizeObserver(() => { plan(); stage.kick(); }).observe($('main'));
   stage.draw = () => fx.draw();
-  stage.frame = (dt, t) => {
-    clock += dt; follow(); const p = pose(), day = where === 'dates', next = !day && kind === 'cartridge' && q > .55 ? get('dry-powder-cartridge', 10) : abc; if (next !== x) { x.root.visible = false; x = next; x.root.visible = true; x.rested = false; }
-    const u = H * p.tall / x.height, quiet = day ? .25 : 1; if (!turn.held) { turn.ry += turn.vy; turn.vy *= Math.exp(-4 * dt); turn.ry = damp(turn.ry, 0, q > 1 && !day ? .5 : 6, dt); }
-    mouse.sx = damp(mouse.sx, mouse.x, 5, dt); mouse.sy = damp(mouse.sy, mouse.y, 5, dt);
-    rig.position.set((p.x - .5) * W, (.5 - p.y) * H, 0); rig.scale.setScalar(u); rig.rotation.set(p.tilt - mouse.sy * .08 * quiet, p.yaw + turn.ry + mouse.sx * .3 * quiet, -s.lever * .03);
-    x.root.position.set(day ? -eye.x : 0, -p.at * x.height, day ? -eye.z : 0); x.explode(p.ex < .002 ? 0 : p.ex); x.xray(p.xr < .004 ? 0 : p.xr); if (day && x.parts.hose) x.parts.hose.position.x -= 5;
-    sh.position.y = -p.at * x.height + .004; sh.material.opacity = day ? 0 : clamp(1 - q * 1.6); sh.visible = sh.material.opacity > .01;
 
-    // The gauge falls as the years go by.
-    const goal = day ? [1, .8, .5, 0][was.cal ?? 0] : s.mode === 'empty' || inHero() ? s.charge : 1; pr = snap ? goal : damp(pr, goal, 5, dt); x.setPressure(pr);
+  /* The first scene is a small game: pull the pin, aim, put it out */
+  const btn = $('.hero-do'), say = $('.hero-say'), title = $('h1', hero), s = { pin: true, w: 0, charge: 1, lever: 0, spray: false, auto: false };
+  const lines = { pin: [T('Pull the pin'), T('This one works. Go on.')], go: [T('Hold to spray'), T('Aim at the base of the flames and hold.')], out: [T('Light it again'), T('Out. That is what the first minute is for.')], empty: [T('Recharge it'), T('Empty. In real life, this is when you leave.')] };
+  let mode = 'pin'; const set = m => { mode = m; $('span', btn).textContent = lines[m][0]; say.textContent = lines[m][1]; hero.dataset.mode = m; stage.kick(); };
+  const aimTo = { x: 0, y: 0 }, hand = { x: 0, y: 0 }, inHero = () => scrollY < H * .55;
+  const aimAtFire = t => { aimTo.x = zone[0] + (zone[1] - zone[0]) * (.5 + .46 * Math.sin(t * 1.5)); aimTo.y = fl + fh * .12; };
+  const pull = () => { if (!s.pin) return; s.pin = false; s.fall = { t: 0 }; sound.click(2600, .05); if (inHero()) { aimAtFire(0); set('go'); } };
+  const again = () => { want.fill(1); s.charge = 1; set('go'); title.classList.remove('calm'); };
+  const press = auto => { if (inHero()) { if (mode === 'pin') return pull(); if (mode === 'out' || mode === 'empty') return again(); } else { if (s.pin) pull(); s.charge = Math.max(s.charge, .6); } s.spray = true; s.auto = auto; sound.click(900, .03, .06); sound.spray(true); btn.classList.toggle('down', inHero()); stage.kick(); };
+  const release = () => { clearTimeout(s.wait); if (!s.spray) return; s.spray = false; sound.spray(false); btn.classList.remove('down'); };
+  btn.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); btn.focus({ preventScroll: true }); btn.setPointerCapture?.(e.pointerId); press(true); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } }); btn.addEventListener('keyup', release); btn.addEventListener('blur', release);
+  for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { release(); st.held = false; });
 
-    // The bin and its fire leave with the yellow sheet.
-    const up = q * H, on = !day && q < 1; bin.visible = on; let burning = false;
-    if (on) {
-      const hp = heroPose(), hu = H * hp.tall / abc.height, k = slim ? .72 : .74, bx = slim ? Math.max(W * .27, W * hp.x - hu * 3.4) : binX, base = H * (1 - hp.y); bin.position.set(bx - W / 2, base - H / 2 + up, 0); bin.scale.setScalar(hu * k); bin.rotation.x = .07;
-      zone = [bx - hu * k * 1.16, bx + hu * k * 1.16]; floor = base + hu * k * 2.36 + up; fh = hu * k * 3; fx.place(zone[0], zone[1], floor, fh);
-      let sum = 0; for (let c = 0; c < COLS; c++) { heat[c] = damp(heat[c], want[c], want[c] > heat[c] ? 2.2 : 7, dt); sum += want[c]; if (want[c] > .04 && !s.spray && s.mode === 'ready') want[c] = Math.min(1, want[c] + dt * .07); }
-      burning = heat.some(z => z > .02) || want.some(z => z > .04); /* Counted from what is wanted too, so a fire that has only just been lit is never left asleep. */ if (s.mode === 'ready' && sum < .7) { want.fill(0); stop(); set('out'); title.classList.add('calm'); }
-    }
-    fx.lit = on && burning; fx.day(clock, true);
+  /* Hands on the page */
+  const spot = e => [e.clientX, stage.h - e.clientY], onIt = (a, b) => { const c = [st.x + W / 2, st.y + stage.h / 2], hw = x.width * st.s * .55; return Math.abs(a - c[0]) < hw && b > c[1] - st.ay * st.s && b < c[1] + (x.height - st.ay) * st.s; };
+  addEventListener('pointermove', e => { const [a, b] = spot(e); st.px = a / W - .5; st.py = b / stage.h - .5; if (st.held) { st.vy = (e.clientX - st.hx) * .009; st.ry += st.vy; st.hx = e.clientX; } if (!s.auto && !s.pin) { aimTo.x = a; aimTo.y = b; } stage.kick(); }, { passive: true });
+  $('main').addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest('a,button,input,label,select,h1,h2,h3,p,li,ol,.stand')) return; const [a, b] = spot(e);
+    if (e.target.closest('.apart')) { st.held = true; st.hx = e.clientX; stage.kick(); return; }
+    if (e.pointerType !== 'mouse') { if (onIt(a, b)) s.wait = setTimeout(() => press(true), 170); return; }
+    if (inHero() && mode === 'pin') { if (onIt(a, b)) pull(); return; }
+    e.preventDefault(); aimTo.x = a; aimTo.y = b; press(false);
+  });
+  $('main').addEventListener('contextmenu', e => { if (s.spray) e.preventDefault(); });
+  let sy = scrollY; addEventListener('scroll', () => { const d = scrollY - sy; sy = scrollY; if (d) clearTimeout(s.wait); P.forEach(p => { if (p.l > 0) p.y += d; }); stage.kick(); }, { passive: true });
 
-    // Spraying. A quick tap still gives a proper burst.
-    if (s.spray) { s.least -= dt; s.charge = Math.max(0, s.charge - dt / 12); if (s.auto) { aim.x = mix(zone[0], zone[1], .5 + .46 * Math.sin(clock * 2.2)); aim.y = floor + fh * .1; } if (s.charge <= 0) { stop(); set('empty'); } else if (!s.down && s.least <= 0) stop(); }
-    btn.style.setProperty('--used', s.mode === 'ready' ? (1 - s.charge).toFixed(3) : 0);
-    hand.x = damp(hand.x, aim.x, 12, dt); hand.y = damp(hand.y, aim.y, 12, dt); s.w = damp(s.w, s.spray || (inHero() && !s.pin && s.mode === 'ready') ? 1 : 0, s.spray ? 9 : 5, dt); s.lever = damp(s.lever, s.spray ? 1 : 0, 22, dt); x.setLever(s.lever); rig.updateMatrixWorld(true);
-    if (s.w > .002 && x === abc) {
-      const p3 = new THREE.Vector3(-x.R - 1.35, x.H * .74, 1.1), [ax, ay] = scr(p3), [jx, jy] = fx.reach(0, hand.x - ax, hand.y - ay); let a = Math.atan2(jy, jx); if (a < 0) a += TAU; a = clamp(a, Math.PI * .55, Math.PI * 1.46);
-      x.aim(p3, new THREE.Vector3(Math.cos(a), Math.sin(a), .12).applyQuaternion(quat.copy(rig.quaternion).invert()), s.w); x.rested = false;
-      if (s.spray && s.w > .6) { const m = x.muzzle(), from = scr(m.at), [kx, ky] = fx.reach(0, hand.x - from[0], hand.y - from[1]), l = Math.hypot(kx, ky) || 1; fx.power = .34; fx.jet(0, dt, from[0], from[1], kx / l, ky / l, l / (1240 * clamp(W / 1200, .55, 1.25))); }
-    } else if (x.settle && !x.rested) { x.settle(); x.rested = true; }
-    if (s.fall != null) { s.fall += dt; const z = s.fall, o = abc.parts.pin; o.position.set(pinHome.x + z * .7, pinHome.y + z * 1.4 - z * z * 9, pinHome.z + z * 3); o.rotation.set(z * 7, z * 4, 0); if (z > 1.2) { o.visible = false; s.fall = null; } }
-    fx.step(dt, on ? H * .06 + up : -200); snap = false;
-    return burning || fx.live || s.spray || s.fall != null || (s.w > .002 && s.w < .998) || s.lever > .002 || turn.held || Math.abs(turn.ry) + Math.abs(turn.vy) > .002 || Math.abs(mouse.sx - mouse.x) + Math.abs(mouse.sy - mouse.y) > .001 || Math.abs(pr - goal) > .002 ? undefined : false;
+  /* Things the page itself does as it scrolls */
+  const stands = $('.stands'), apartOl = () => $$('.apart-steps:not([hidden]) li'), cal = $$('.cal li'), nav = $('.burn-nav'), navA = $$('a', nav), burns = ['burn-a', 'burn-b', 'burn-c', 'burn-e']; let stepI = -1, calI = -1, out = null;
+  const one = (els, i) => els.forEach((e, j) => e.classList.toggle('on', j === i));
+  const night = (y, now) => { // The lights flicker, then go.
+    const dark = y > at.try[0] + H * .06; st.gone = y > at.try[1] + H * .5; if (dark === out) return; out = dark; clearTimeout(st.fk);
+    const put = v => { st.off = v; world?.paint(S.try, v ? (stage.day ? '#0b0a09' : '#020302') : null); if (!v && stage.day) world?.paint(S.try, '#ffde00'); S.try.classList.toggle('out', v); stage.kick(); };
+    if (now || !dark || y > at.try[0] + H * .5) return put(dark); if (sound.awake) sound.click(240, .09, .1); const f = [[60, true], [90, false], [150, true], [230, false], [70, true]]; let i = 0; const go = () => { put(f[i][1]); if (++i < f.length) st.fk = setTimeout(go, f[i][0]); }; go();
   };
+  const page = y => {
+    for (const k of ['burn-a', 'burn-b', 'burn-c', 'burn-e', 'apart', 'range']) { const [a, b] = at[k]; if (y > a - H * 1.1 && y < b + H * 1.1) S[k].style.setProperty('--p', k === 'apart' ? clamp((y - a) / ((b - a) * .2)).toFixed(3) : clamp((y - a + H) / (b - a + 2 * H)).toFixed(3)); }
+    { const [a, b] = at.range; if (y > a - H * 1.2 && y < b + H * 1.2) stands.style.transform = `translate3d(${-(at.span - W) * clamp((y - a) / (b - a))}px,0,0)`; }
+    { const [a, b] = at.apart, q = clamp((y - a) / (b - a)) * 3.999, i = Math.min(3, Math.floor(q) + (q % 1 > .8 ? 1 : 0)); if (i !== stepI || !apartOl()[i].classList.contains('on')) one(apartOl(), stepI = i); }
+    { const [a, b] = at.dates, q = clamp((y - a) / (b - a)) * 3.999, i = Math.min(3, Math.floor(q) + (q % 1 > .8 ? 1 : 0)); if (i !== calI) one(cal, calI = i); }
+    const bi = burns.findIndex(k => y > at[k][0] - H * .5 && y < at[k][1] + H * .5); nav.classList.toggle('show', bi >= 0); if (bi !== nav.i) { nav.i = bi; one(navA, bi); }
+    night(y, st.first);
+  };
+  navA.forEach((a, i) => { a.onclick = e => { e.preventDefault(); scrollTo({ top: (at[burns[i]][0] + at[burns[i]][1]) / 2, behavior: 'smooth' }); }; });
+  $$('input[name=apart]').forEach(i => { i.onchange = () => { kind = i.value; $$('.apart-steps').forEach(o => { o.hidden = o.dataset.kind !== kind; }); stepI = -1; plan(); burst(26); stage.kick(); }; });
+  const burst = n => { const cx = st.x + W / 2, cy = st.y + stage.h / 2 + (x.height * .5 - st.ay) * st.s, r = x.height * st.s; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = r * (.3 + Math.random() * .9); puff(cx + Math.cos(a) * r * .1, cy + (Math.random() - .5) * r * .8, Math.cos(a) * v, Math.sin(a) * v * .6, r * .1, r * (.16 + Math.random() * .2), .6 + Math.random() * .7); } };
 
-  /* Everything the page will ever need is prepared before the picture is swapped for the real thing, so nothing has to be built while you scroll. */
-  const ready = async o => { o.visible = true; await stage.renderer.compileAsync(scene, camera).catch(() => { }); o.traverse(m => { for (const k of ['map', 'bumpMap']) { const t = m.material?.[k]; if (t?.image) stage.renderer.initTexture(t); } }); };
-  play.hidden = false; set('ready'); stage.resized(); follow(); aim.x = hand.x = W * .55; aim.y = hand.y = H * .3; for (const n of ['agent', 'tube']) abc.parts[n].visible = true; await ready(abc.root); await stage.renderer.compileAsync(fx.back, fx.flat).catch(() => { }); await stage.renderer.compileAsync(fx.front, fx.flat).catch(() => { });
-  stage.frame(.016, 0); fx.live = true; stage.draw(); requestAnimationFrame(() => { html.classList.add('filming'); stage.kick(); });
-  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 2500 }) : f => setTimeout(f, 900);
-  idle(async () => { const m = get('dry-powder-cartridge', 10); await ready(m.root); if (m !== x) m.root.visible = false; dispatchEvent(new Event('film')); });
+  const v = new THREE.Vector3(), q4 = new THREE.Quaternion(), toScreen = q => { v.copy(q).applyMatrix4(x.root.matrixWorld).project(camera); return [(v.x + 1) / 2 * W, (v.y + 1) / 2 * stage.h]; };
+  const lerp = (a, b, f) => a + (b - a) * f;
+
+  stage.frame = (dt, t) => {
+    const y = scrollY, heroR = rect(hero); page(y);
+    { const q = at.quick, r = rect(slotOf('quick')), vis = ease(clamp(1 - Math.max(0, q[0] - y) / (H * .75))) * ease(clamp(1 - Math.max(0, y - q[1]) / (H * .7))); floor3.pose(r, W, stage.h, clamp((y - q[0] + H) / (q[1] - q[0] + 2 * H)), vis); floor3.st.rot = damp(floor3.st.rot, st.px * .3, 4, dt); }
+    const slabBusy = floor3.g.visible && floor3.frame(dt);
+    let i = K.length - 1; while (i > 0 && K[i].y > y) i--; const a = K[i], b = K[Math.min(K.length - 1, i + 1)], f0 = clamp((y - a.y) / Math.max(1, b.y - a.y)), swap = a.id !== b.id || a.size !== b.size, far = a.slot !== b.slot, f = ease(far ? clamp((f0 - .06) / .88) : f0);
+    const now = f0 > .5 ? b : a, m = get(now.id, now.size); if (m !== x) { x.root.visible = false; x.setLever(0); if (!st.first) burst(20); x = m; x.root.visible = true; x.rested = false; }
+    const A = poseOf(a), B = poseOf(b), g = (k, n = 9) => { st[k] = st.first ? A[k] + (B[k] - A[k]) * f : damp(st[k], lerp(A[k], B[k], f), n, dt); }, kk = lerp(a.k, b.k, f);
+    // On the way it swoops a little towards you, and leans into the turn.
+    const mid = far ? Math.sin(Math.PI * f) : 0, sw = lerp(Math.log(A.s), Math.log(B.s), f) + mid * .16; st.ls = st.first ? sw : damp(st.ls, sw, kk, dt); st.s = Math.exp(st.ls);
+    const ox = st.x; g('x', kk); g('y', kk); g('z', kk); g('ax'); g('az'); if (st.first || swap) st.ay = now === a ? A.ay : B.ay; else g('ay', kk);
+    for (const k of ['yaw', 'roll', 'tilt', 'ex', 'xr', 'pr', 'sh', 'bare']) { const to = lerp(a[k], b[k], f); st[k] = st.first ? to : damp(st[k], to, k === 'yaw' ? 11 : 8, dt); }
+    st.lean = damp(st.lean || 0, clamp((st.x - ox) / Math.max(dt, .004) / W * -.16, -.4, .4), 7, dt);
+    if (!st.held) { st.ry += st.vy * (now.free ? 1 : 0); st.vy *= Math.exp(-4 * dt); st.ry = damp(st.ry, 0, now.free ? .7 : 5, dt); }
+    const calm = now.eye ? .5 : 1; rig.position.set(st.x, st.y, st.z); rig.scale.setScalar(st.s); st.mx = damp(st.mx || 0, st.px, 5, dt); st.my = damp(st.my || 0, st.py, 5, dt);
+    rig.rotation.set(st.tilt - st.my * .12 * calm, st.yaw + st.ry + st.mx * (s.spray ? .15 : .5) * calm, st.roll + st.lean - s.lever * .03); x.root.position.set(-st.ax + (s.spray ? Math.sin(t * 70) * .006 : 0), -st.ay, -st.az); sh.position.y = -st.ay + .004; sh.material.opacity = Math.max(0, st.sh * (1 - mid * 1.6)); sh.visible = sh.material.opacity > .01;
+    x.explode(st.ex < .002 ? 0 : st.ex); if (st.bare > .002 && x.parts.hose) x.parts.hose.position.x -= st.bare * 5; x.xray(st.xr < .004 ? 0 : st.xr);
+
+    // Light: day, night, and a torch that follows the pointer when the power goes.
+    st.dark = damp(st.dark, st.off && !st.gone ? 1 : 0, st.gone ? 5 : 16, dt); scene.environmentIntensity = 1 - st.dark * .86; stage.key.intensity = (stage.day ? 1.6 : .5) * (1 - st.dark * .92); torch.intensity = st.dark * 3.4; torch.position.set(st.mx * W, st.my * stage.h, stage.h * .7);
+    if (st.dark > .01) { S.try.style.setProperty('--fx', (st.mx + .5) * 100 + '%'); S.try.style.setProperty('--fy', (.5 - st.my) * 100 + '%'); }
+
+    // The fire in the first scene
+    const heroOn = heroR.bottom > 0; let fires = false; if (heroOn) {
+      const r = rect(slotOf('hero')); fl = stage.h - r.bottom; zone = slim ? [-W * .06, W * .5] : [W * .455, r.left + r.width * .18]; fh = slim ? H * .2 : H * .3; fx.place(zone[0], zone[1], fl, fh);
+      let sum = 0; for (let c = 0; c < COLS; c++) { heat[c] = damp(heat[c], want[c], want[c] > heat[c] ? 2.2 : 7, dt); sum += want[c]; if (want[c] > .04 && mode !== 'out' && !s.spray) want[c] = Math.min(1, want[c] + dt * .05); }
+      fires = heat.some(z => z > .02); if (mode === 'go' && sum < .5) { want.fill(0); release(); set('out'); title.classList.add('calm'); }
+    }
+    fx.lit = heroOn && fires; fx.day(t, stage.day, stage.day && st.dark < .5);
+    if (s.spray) { s.charge -= dt / (inHero() ? 13 : 30); if (s.auto) { if (inHero()) aimAtFire(t); else { aimTo.x = W * .5 + W * .3 * Math.sin(t * 1.4) - (st.x > 0 ? W * .2 : 0); aimTo.y = stage.h * .2; } } if (s.charge <= 0) { s.charge = 0; release(); if (inHero()) set('empty'); } }
+    hand.x = damp(hand.x, aimTo.x, 9, dt); hand.y = damp(hand.y, aimTo.y, 9, dt);
+
+    // Lift the nozzle and point it at the hand.
+    const armed = s.spray || (inHero() && !s.pin && mode !== 'out'); s.w = damp(s.w, armed ? 1 : 0, armed && !inHero() ? 14 : 5, dt); s.lever = damp(s.lever, s.spray ? 1 : 0, 22, dt); x.setLever(s.lever); x.setPressure(Math.min(st.pr, inHero() ? s.charge : 1)); rig.updateMatrixWorld(true);
+    let from, dx, dy;
+    if (s.w > .002) {
+      if (x.aim) {
+        const p = new THREE.Vector3(-x.R - 1.35, x.H * .74, 1.1), [ax, ay] = toScreen(p); const [ux, uy] = fx.reach(agent(), hand.x - ax, hand.y - ay); let an = Math.atan2(uy, ux); if (an < 0) an += TAU; an = clamp(an, Math.PI * .52, Math.PI * (slim && inHero() ? 1.2 : 1.46));
+        if (!x.home) x.home = p.clone(); x.aim(p, new THREE.Vector3(Math.cos(an), Math.sin(an), .12).applyQuaternion(q4.copy(rig.quaternion).invert()), s.w); x.rested = false; const mz = x.muzzle(); from = toScreen(mz.at); const to = toScreen(mz.at.clone().add(mz.dir)), l = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; dx = (to[0] - from[0]) / l; dy = (to[1] - from[1]) / l;
+      } else { from = toScreen(x.muzzle().at); const l = Math.hypot(hand.x - from[0], hand.y - from[1]) || 1; dx = (hand.x - from[0]) / l; dy = (hand.y - from[1]) / l; }
+    } else if (x.settle && !x.rested) { x.settle(); x.rested = true; }
+    if (s.fall) { const p = get(ABC, 5).parts.pin, z = s.fall; z.t += dt; p.position.set(.2 + z.t * 1.6, .84 + z.t * 1.4 - z.t * z.t * 9, .02 + z.t * 3); p.rotation.set(z.t * 7, z.t * 4, 0); if (z.t > 1.3) { p.visible = false; s.fall = null; } }
+
+    if (s.spray && s.w > .6 && from) { const k = 1240 * clamp(W / 1200, .55, 1.25), fade = .55 + .45 * Math.min(1, s.charge * 5); if (inHero()) { const [ux, uy] = fx.reach(agent(), hand.x - from[0], hand.y - from[1]), l = Math.hypot(ux, uy) || 1; dx = ux / l; dy = uy / l; fx.power = .75; fx.jet(agent(), dt, from[0], from[1], dx, dy, Math.max(.5, l / k) * fade); } else fx.jet(agent(), dt, from[0], from[1], dx, dy, fade); }
+    fx.step(dt, heroOn && heroR.bottom > stage.h * .6 ? fl : -200, (px, py) => world?.hit(px, stage.h - py, dt * 1.6)); const live = fx.live;
+
+    const tx = lerp(A.x, B.x, f), ty = lerp(A.y, B.y, f), rest = Math.abs(tx - st.x) + Math.abs(ty - st.y) < .3 && Math.abs(sw - st.ls) < .001 && Math.abs(st.mx - st.px) + Math.abs(st.my - st.py) < .002 && Math.abs(lerp(a.yaw, b.yaw, f) - st.yaw) + Math.abs(st.ry) + Math.abs(lerp(a.pr, b.pr, f) - st.pr) < .002 && Math.abs(lerp(a.ex, b.ex, f) - st.ex) + Math.abs(lerp(a.xr, b.xr, f) - st.xr) < .003; st.first = false;
+    if (rest && !fires && !live && !s.spray && !s.fall && s.w < .01 && !slabBusy && !st.held && Math.abs(st.dark - (st.off && !st.gone ? 1 : 0)) < .01) return false;
+  };
+  const area = $('#q-area'), count = () => { floor3.set(+area.value, +$('.quick-n').textContent); stage.kick(); }; addEventListener('count', count); count();
+  set('pin'); btn.hidden = false; stage.frame(.016, 0); stage.kick(); requestAnimationFrame(() => document.documentElement.classList.add('filming'));
+  // Build the others while nobody is waiting for them.
+  const later = [['water-stored-pressure', 9], ['mechanical-foam', 9], ['dry-powder-cartridge', 10]], idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 300);
+  const ready = o => stage.renderer.compileAsync(o, camera, scene).catch(() => { }).then(() => o.traverse(q => { for (const k of ['map', 'alphaMap', 'roughnessMap', 'normalMap']) { const t = q.material?.[k]; if (t?.image) stage.renderer.initTexture(t); } }));
+  const more = () => { const n = later.shift(); if (!n) { const o = floor3.g, was = o.visible; o.visible = true; ready(o).finally(() => { o.visible = was; stage.kick(); }); return; } const m = get(...n); m.root.visible = true; ready(m.root).finally(() => { if (m !== x) m.root.visible = false; idle(more); }); }; idle(more);
 }

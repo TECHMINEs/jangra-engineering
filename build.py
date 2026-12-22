@@ -12,7 +12,7 @@ BY = {p['id']: p for p in PRODUCTS}
 E = html.escape
 HINDI = '--missing' in sys.argv or len(HI) > 600  # The Hindi half is only built once it is properly translated.
 # Runs before the page is drawn, so the lights never flicker on a page opened in the dark.
-BOOT = "try{var d=document.documentElement,t=localStorage.getItem('jangra-lights');if(t==='off')d.dataset.lights='off';d.classList.add('js');if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('film-ok')}catch(e){}"
+BOOT = "try{var d=document.documentElement,t=localStorage.getItem('jangra-lights');if(t==='off')d.dataset.lights='off';d.classList.add('js');if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('film-ok');var v=sessionStorage.getItem('jangra-vt');if(v){v=v.split(',');d.dataset.vt=v[0];d.style.setProperty('--vx',v[1]+'px');d.style.setProperty('--vy',v[2]+'px');sessionStorage.removeItem('jangra-vt')}}catch(e){}"
 BOOTSUM = base64.b64encode(hashlib.sha256(BOOT.encode()).digest()).decode()
 MARK = {'A': 'Wood, paper, cloth', 'B': 'Oil, petrol, paint', 'C': 'Gas', 'E': 'Electrical equipment'}
 
@@ -88,7 +88,7 @@ def product_page(p):
         'service': p['service'], 'upkeep': upkeep(p['service']),
     }
     for k, v in fill.items(): body = body.replace('{{' + k + '}}', v)
-    if spare: body = re.sub(r'<section class="black on-dark p-reach".*?</section>\n', '', body, flags=re.S)
+    if spare: body = re.sub(r'<section class="blue on-dark p-reach".*?</section>\n', '', body, flags=re.S)
     ld = {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{p["name"]} ({p["type"].lower()})', 'description': p['line'], 'image': f'{URL}assets/images/products/{still(p)}.webp',
           'brand': {'@type': 'Brand', 'name': 'Jangra Fire'}, 'manufacturer': {'@type': 'Organization', 'name': 'Jangra Engineering Works'}}
     return dict(title=f'{p["name"]} extinguisher, {p["type"].lower()}' if not spare else p['name'], desc=p['line'] + ' ' + p['about'].split('. ')[0] + '.', field='white', js='product.js', css='product.css,picto.css', ld=ld), body
@@ -222,7 +222,7 @@ def main():
     if missing:
         print(f'{len(missing)} phrases have no Hindi yet')
         if '--missing' in sys.argv: print(json.dumps(list(missing), ensure_ascii=False, indent=0))
-    if '--missing' in sys.argv and (extra := set(HI) - used): print('unused Hindi:', len(extra), sorted(extra))
+    if '--missing' in sys.argv and (extra := set(HI) - used): print('unused Hindi:', len(extra), list(extra)[:10])
     return bool(bad)
 
 
