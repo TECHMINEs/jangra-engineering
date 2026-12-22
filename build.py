@@ -1,5 +1,5 @@
 """Makes the finished site in Website/ from src/. Usage: python3 build.py
-Pages: src/pages/*.html. Products: src/products.json. Contact details: src/contact.json. Hindi: src/hi.json."""
+Pages: src/pages/*.html. Products: src/products.json. Contact details: src/contact.json. Hindi: src/hi/*.json."""
 import base64, hashlib, html, json, re, sys
 from pathlib import Path
 
@@ -7,10 +7,10 @@ ROOT = Path(__file__).parent
 SRC, OUT = ROOT / 'src', ROOT / 'Website'
 URL = 'https://techmines.github.io/jangra-engineering/'
 load = lambda n: json.loads((SRC / n).read_text())
-PRODUCTS, CONTACT, HI = load('products.json'), load('contact.json'), load('hi.json')
+PRODUCTS, CONTACT, HI = load('products.json'), load('contact.json'), {k: v for f in sorted((SRC / 'hi').glob('*.json')) for k, v in json.loads(f.read_text()).items()}
 BY = {p['id']: p for p in PRODUCTS}
 E = html.escape
-HINDI = len(HI) > 400  # The Hindi half is only built once it is properly translated.
+HINDI = '--missing' in sys.argv or len(HI) > 600  # The Hindi half is only built once it is properly translated.
 # Runs before the page is drawn, so the lights never flicker on a page opened in the dark.
 BOOT = "try{var d=document.documentElement,t=localStorage.getItem('jangra-lights');if(t==='off')d.dataset.lights='off';d.classList.add('js');if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('film-ok')}catch(e){}"
 BOOTSUM = base64.b64encode(hashlib.sha256(BOOT.encode()).digest()).decode()
@@ -168,7 +168,7 @@ def main():
     says = sorted(set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'", ''.join(f.read_text() for f in (OUT / 'assets/js').glob('**/*.js') if 'vendor' not in str(f)))))
     # Words kept in lists and looked up later: whole phrases in quotes that start with a capital.
     code = ''.join(f.read_text() for f in (OUT / 'assets/js').glob('*.js') if f.name not in ('data.js', 'hi.js', 'labels.js', 'mark.js', 'world.js'))
-    says += [x for x in re.findall(r"'([A-Z][a-z]+(?: [^'\\\n]*)?[a-z.?])'", code) if x not in ('Enter', 'Escape', 'Khand', 'Hind', 'Home', 'End') and not re.search(r'[<>{}=;]|Arrow', x)]
+    says += [x for x in re.findall(r"'([A-Z][A-Za-z]+(?:,? [^'\\\n]*)?[a-z.?])'", code) if x not in ('Enter', 'Escape', 'Khand', 'Hind', 'Home', 'End') and not re.search(r'[<>{}=;]|Arrow', x)]
     says = [s.replace("\\'", "'") for s in says]
     words = says + [x for p in PRODUCTS for x in (p['name'], p['type'], p['line'], p['gas'], *sum(p['specs'], []))] + [x for i in index for x in (i['t'], i['d'])]
     (OUT / 'assets/js/hi.js').write_text('// Made by build.py: do not edit.\nexport const HI = ' + json.dumps({w: HI[w] for w in dict.fromkeys(words) if w in HI}, ensure_ascii=False, separators=(',', ':')) + ';\n')

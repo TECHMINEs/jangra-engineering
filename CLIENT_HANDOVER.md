@@ -20,7 +20,7 @@ Address, GSTIN, founding year, sizes, minimum order and delivery time come from 
 
 - Product sizes and details: `src/products.json`
 - Words on a page: `src/pages/`
-- Hindi: `src/hi.json` (the English phrase on the left, Hindi on the right)
+- Hindi: `src/hi/` (the English phrase on the left, Hindi on the right)
 
 ## Moving to the firm's own domain
 
