@@ -1,7 +1,8 @@
-import { $, $$, T, DATA, esc, list, product, nameOf, picOf, toast, pages } from './site.js';
+import { $, $$, T, DATA, esc, list, store, product, nameOf, picOf, toast, pages } from './site.js';
 import { shelf, pallet } from './pallet.js';
 const c = DATA.contact, form = $('.who'), items = $('.items'), msg = $('.msg'), send = $('.send'), q = new URLSearchParams(location.search);
 if (['service', 'supply'].includes(q.get('for'))) $(`input[name=k][value=${q.get('for')}]`).checked = true;
+if (q.get('mine')) form.m.value = store.get('ask', '');
 shelf($('.shelf'), $('.sizes')); const load = pallet($('.pal'));
 const rows = () => Object.entries(list.all()).map(([k, n]) => { const [id, s] = k.split(':'); return { p: product(id), s, n, id }; }).filter(r => r.p);
 let drawn = '';
@@ -11,7 +12,7 @@ function draw() {
 }
 function text() {
   const l = rows(), k = form.k.value, open = { buy: 'Please send me a price for:', service: 'I need a refill or service for:', supply: 'I would like to buy for resale:' }[k], n = form.n.value.trim(), w = form.w.value.trim(), m = form.m.value.trim();
-  return [T('Hello,'), '', T(open), ...(l.length ? l.map(r => `• ${r.n} × ${T(r.p.name)}, ${r.s} ${T(r.p.unit)} (${T(r.p.type).toLowerCase()})`) : ['• …']), ...(w ? ['', `${T('For:')} ${w}`] : []), ...(m ? ['', m] : []), '', T('Thank you,'), n || '…'].join('\n');
+  return [T('Hello,'), '', T(open), ...(l.length ? l.map(r => `• ${r.n} × ${T(r.p.name)}, ${r.s} ${T(r.p.unit)} (${T(r.p.type).toLowerCase()})`) : m.startsWith('•') ? [m] : ['• …']), ...(w ? ['', `${T('For:')} ${w}`] : []), ...(m && (l.length || !m.startsWith('•')) ? ['', m] : []), '', T('Thank you,'), n || '…'].join('\n');
 }
 const few = $('.few'), write = () => { msg.textContent = text(); const n = rows().reduce((a, r) => a + r.n, 0); few.hidden = !(form.k.value === 'supply' && n && n < 5); };
 items.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; const k = b.closest('li').dataset.k.split(':'); list.set(...k, (list.all()[k.join(':')] || 0) + +b.dataset.q); });

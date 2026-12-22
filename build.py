@@ -183,7 +183,7 @@ def main():
     says = sorted(set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'", ''.join(f.read_text() for f in (OUT / 'assets/js').glob('**/*.js') if 'vendor' not in str(f)))))
     # Words kept in lists and looked up later: whole phrases in quotes that start with a capital.
     code = ''.join(f.read_text() for f in (OUT / 'assets/js').glob('*.js') if f.name not in ('data.js', 'hi.js', 'labels.js', 'mark.js', 'world.js', 'notice.js'))
-    says += [x for x in re.findall(r"'((?:[A-Z][A-Za-z]+[,.]?|A)(?: [^'\\\n]*)?[a-z.?])'", code) if x not in ('Enter', 'Escape', 'Khand', 'Hind', 'Home', 'End') and not re.search(r'[<>{}=;]|Arrow', x)]
+    says += [x for x in re.findall(r"'((?:[A-Z][A-Za-z]+[,.]?|A|I)(?: [^'\\\n]*)?[a-z.?:])'", code) if x not in ('Enter', 'Escape', 'Khand', 'Hind', 'Home', 'End', 'RRULE:') and not re.search(r'[<>{}=;]|Arrow', x)]
     says = [s.replace("\\'", "'") for s in says]
     words = says + [x for p in PRODUCTS for x in (p['name'], p['type'], p['line'], p['gas'], *p['not'], *sum(p['specs'], []))] + [x for i in index for x in (i['t'], i['d'])]
     (OUT / 'assets/js/hi.js').write_text('// Made by build.py: do not edit.\nexport const HI = ' + json.dumps({w: HI[w] for w in dict.fromkeys(words) if w in HI}, ensure_ascii=False, separators=(',', ':')) + ';\n')
