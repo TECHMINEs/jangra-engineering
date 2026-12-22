@@ -15,7 +15,7 @@
 <link rel="preload" href="../assets/fonts/khand-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style><link rel="expect" href="#main" blocking="render">
 <script>try{var d=document.documentElement,t=localStorage.getItem('jangra-lights');if(t==='off')d.dataset.lights='off';d.classList.add('js');if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('film-ok');var v=sessionStorage.getItem('jangra-vt');if(v){v=v.split(',');d.dataset.vt=v[0];d.style.setProperty('--vx',v[1]+'px');d.style.setProperty('--vy',v[2]+'px');sessionStorage.removeItem('jangra-vt')}}catch(e){}</script>
-<link rel="stylesheet" href="../assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="../assets/css/site.css?v=048211de"><link rel="stylesheet" href="../assets/css/service.css?v=3354521e">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="../assets/css/site.css?v=048211de"><link rel="stylesheet" href="../assets/css/service.css?v=220f84cc">
 
 </head>
 <body>
@@ -47,15 +47,15 @@
 <main id="main">
 
 <section class="due red on-dark" id="dates">
-<div class="due-l"><h1>अगली बार कब?</h1>
+<div class="due-l"><h1>अगली बार कब?</h1><p class="from-tag" hidden>यह उस टैग की जानकारी है जिसे आपने स्कैन किया।</p>
 <form class="due-f"><label class="field f2"><span>कौन सा प्रकार है?</span><select name="t"><option value="ps">ABC या ड्राई पाउडर, गेज वाला</option><option value="pc">ड्राई पाउडर, गैस कार्ट्रिज वाला</option><option value="w">पानी</option><option value="f">फ़ोम</option><option value="co2">CO₂</option></select></label>
 <fieldset class="ym"><legend>कब बना</legend><select name="mm" aria-label="महीना"></select><select name="my" aria-label="साल"></select></fieldset>
 <fieldset class="ym"><legend>पिछला रिफिल</legend><select name="rm" aria-label="महीना"></select><select name="ry" aria-label="साल"></select></fieldset>
 <label class="field f2"><span>कहाँ टँगा है?</span><input type="text" name="n" maxlength="40" placeholder="रसोई का दरवाज़ा"></label>
 <div class="btns f2"><button class="btn yellow-b" type="submit">मेरी सूची में रखें</button><button class="btn line-b ics" type="button">तारीखें फ़ोन में डालें</button></div></form></div>
-<div class="tag-w"><div class="tag" aria-live="polite"><i class="hole"></i><div class="tag-in"></div></div></div>
+<div class="tag-w"><div class="tag" aria-live="polite"><i class="hole"></i><div class="tag-in"></div></div><div class="tag-b"><button class="btn line-b turn" type="button">टैग पलटें</button><button class="btn line-b print1" type="button">यह टैग प्रिंट करें</button></div></div>
 </section>
-<section class="mine yellow" hidden><div class="head-row"><h2>आपके अग्निशामक</h2><p class="lead">सिर्फ़ इसी डिवाइस पर रहता है। कहीं कुछ नहीं भेजा जाता।</p></div><ul class="own"></ul><div class="btns"><button class="btn all-ics">सारी तारीखें फ़ोन में डालें</button><button class="btn line-b print">टैग प्रिंट करें</button></div></section>
+<section class="mine yellow" hidden><div class="head-row"><h2>आपके अग्निशामक</h2><p class="lead">सिर्फ़ इसी डिवाइस पर रहता है। कहीं कुछ नहीं भेजा जाता। टैग प्रिंट करके टाँग दें, फिर कोई भी स्कैन करके तारीखें देख सकता है।</p></div><ul class="own"></ul><div class="btns"><button class="btn all-ics">सारी तारीखें फ़ोन में डालें</button><button class="btn line-b print">टैग प्रिंट करें</button></div></section>
 <section class="look"><div class="head-row"><h2>एक मिनट में जाँचें</h2><p class="lead">हर महीने करें। अपने अग्निशामक के सामने खड़े हों और जो ठीक हो उसे छूते जाएँ।</p></div>
 <div class="look-in"><div class="look-pic"><img class="" src="../assets/images/products/abc-stored-pressure-5.webp" srcset="../assets/images/products/abc-stored-pressure-5-s.webp 1x, ../assets/images/products/abc-stored-pressure-5.webp 2x" width="644" height="1200" alt="ABC ड्राई पाउडर अग्निशामक" loading=lazy decoding="async"><i style="left:47%;top:20.500%" data-n="1"></i><i style="left:66%;top:16.500%" data-n="2"></i><i style="left:16%;top:42%" data-n="3"></i><i style="left:19%;top:80%" data-n="4"></i><i style="left:62%;top:36%" data-n="5"></i><i style="left:70%;top:70%" data-n="6"></i></div>
 <ol class="checks"><li><label><input type="checkbox"><span><b>सुई हरे में है</b>बाईं ओर लाल का मतलब गैस निकल गई है।</span></label></li><li><label><input type="checkbox"><span><b>पिन और सील अपनी जगह हैं</b>सील न हो तो शायद किसी ने इसे चलाया है।</span></label></li><li><label><input type="checkbox"><span><b>होज़ में दरार नहीं है</b>धीरे से मोड़कर पूरी लंबाई देखें।</span></label></li><li><label><input type="checkbox"><span><b>नोज़ल साफ़ है</b>कीड़े इसमें घर बना लेते हैं।</span></label></li><li><label><input type="checkbox"><span><b>पिचक या ज़ंग नहीं है</b>बॉडी को नुकसान हो तो टेस्ट कराएँ या हटा दें।</span></label></li><li><label><input type="checkbox"><span><b>लेबल पढ़ा जा सकता है</b>जल्दी में कोई अनजान भी पढ़ ले।</span></label></li></ol></div>

@@ -1,4 +1,5 @@
 import { $, $$, T, esc, store, lang, still, sound, toast } from './site.js';
+import { qrSvg } from './qr.js';
 // Years between refills, years between pressure tests, and years of life. From IS 2190.
 const RULE = { ps: [5, 5, 10, 'ABC or dry powder, with a gauge'], pc: [3, 5, 10, 'Dry powder, with a gas cartridge'], w: [3, 3, 10, 'Water'], f: [3, 3, 10, 'Foam'], co2: [5, 5, 15, 'CO₂'] };
 const form = $('.due-f'), now = new Date(), Y = now.getFullYear(), day = 864e5, fmt = d => d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'short', year: 'numeric' });
@@ -12,11 +13,19 @@ export function work(e) {
 }
 const read = () => ({ t: form.t.value, mm: +form.mm.value, my: +form.my.value, rm: +form.rm.value, ry: +form.ry.value || 0, n: form.n.value.trim() });
 const status = w => w.end < now ? T('Too old. Replace it') : w.refill < now ? T('Refill it now') : w.test < now ? T('Pressure test overdue') : w.soon ? T('Due soon. Book it') : T('Good for now');
-let a = 0, v = 0, run = false, grab = null; const tag = $('.tag');
-const tick = () => { if (!grab) { v += (-a * 38 - v * 2.200) / 60; a += v / 60; } tag.style.transform = `rotate(${a.toFixed(4)}rad)`; if (grab || Math.abs(a) + Math.abs(v) > .002) requestAnimationFrame(tick); else run = false; }, swing = f => { if (still) return; v += f; if (!run) { run = true; requestAnimationFrame(tick); } };
+let turn = 1, side = 0, want = 0, a = 0, v = 0, run = false, grab = null; const tag = $('.tag');
+const tick = () => { if (!grab) { v += (-a * 38 - v * 2.200) / 60; a += v / 60; } if (turn < 1) { turn = Math.min(1, turn + 1 / 26); if (turn >= .5 && side !== want) { side = want; draw(); } } const f = turn < .5 ? turn * 180 : (turn - 1) * 180; tag.style.transform = `rotate(${a.toFixed(4)}rad) rotateY(${f.toFixed(1)}deg)`; if (grab || turn < 1 || Math.abs(a) + Math.abs(v) > .002) requestAnimationFrame(tick); else run = false; }, swing = f => { if (still) return; v += f; if (!run) { run = true; requestAnimationFrame(tick); } };
 tag.addEventListener('pointerdown', e => { grab = e.clientX; swing(0); }); addEventListener('pointermove', e => { if (grab != null) { a = Math.max(-.7, Math.min(.7, (grab - e.clientX) / 460)); v = 0; } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { grab = null; });
+/* Everything a tag needs travels in its own web address, so scanning it works on any phone and nothing is stored anywhere. */
+const link = e => `${location.origin}${location.pathname}#x=${e.t}.${e.my}-${e.mm + 1}.${e.ry ? `${e.ry}-${e.rm + 1}` : 0}.${encodeURIComponent(e.n)}`;
+function scanned() {
+  const x = /^#x=(\w+)\.(\d{4})-(\d{1,2})\.(?:(\d{4})-(\d{1,2})|0)\.(.*)$/.exec(location.hash); if (!x || !RULE[x[1]]) return; const y = (sel, v) => { if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('beforeend', opt(+v, +v)); sel.value = v; };
+  form.t.value = x[1]; y(form.my, x[2]); form.mm.value = Math.min(11, x[3] - 1); if (x[4]) { y(form.ry, x[4]); form.rm.value = Math.min(11, x[5] - 1); } else form.ry.value = ''; try { form.n.value = decodeURIComponent(x[6]).slice(0, 40); } catch { form.n.value = ''; }
+  $('.due').classList.add('scanned'); $('.from-tag').hidden = false; scrollTo(0, 0); draw();
+}
 function draw() {
   const e = read(), w = work(e), row = (k, d) => `<div${d < now ? ' class="past"' : ''}><dt>${esc(T(k))}</dt><dd>${fmt(d)}</dd></div>`; form.rm.disabled = !e.ry;
+  if (side) { $('.tag-in').innerHTML = `<h2>${esc(e.n || T('Fire extinguisher'))}</h2><p>${esc(T('Scan to see when it is due'))}</p>${qrSvg(link(e), esc(T('Code for this tag')))}`; return; }
   $('.tag-in').innerHTML = `<h2>${esc(e.n || T('Fire extinguisher'))}</h2><p>${esc(T(RULE[e.t][3]))}</p><p class="st ${w.late ? 'late' : w.soon ? 'soon' : ''}">${esc(status(w))}</p><dl>${row('Next service', w.service)}${row('Next refill', w.refill)}${row('Next pressure test', w.test)}${row('Retire it', w.end)}</dl><div class="life"><i style="width:${Math.min(100, Math.max(2, w.age * 100))}%"></i></div><p class="life-t"><span>${fmt(w.made)}</span><span>${fmt(w.end)}</span></p>`;
 }
 form.addEventListener('input', () => { draw(); swing(1.1 * (Math.random() < .5 ? -1 : 1)); });
@@ -29,8 +38,11 @@ function ics(es) {
 const mine = () => store.get('mine', []), own = $('.own');
 function list() { const m = mine(); $('.mine').hidden = !m.length; own.innerHTML = m.map((e, i) => { const w = work(e), nx = w.late ? null : [['Service', w.service], ['Refill', w.refill], ['Pressure test', w.test], ['Retire it', w.end]].sort((a, b) => a[1] - b[1])[0]; return `<li class="${w.late ? 'late' : w.soon ? 'soon' : ''}"><b>${esc(e.n || T('Fire extinguisher'))}</b><button class="icon-b rm" data-i="${i}" aria-label="${esc(T('Remove'))}"><svg><use href="#i-close"/></svg></button><span>${esc(T(RULE[e.t][3]))}</span><span><strong>${esc(status(w))}</strong>${nx ? `. ${esc(T(nx[0]))}: ${fmt(nx[1])}` : ''}</span></li>`; }).join(''); }
 form.addEventListener('submit', e => { e.preventDefault(); store.set('mine', [...mine(), read()].slice(-60)); list(); toast(T('Kept on this device')); sound.click(700, .05, .1); swing(2.200); });
-$('.ics').onclick = () => ics([read()]); $('.all-ics').onclick = () => ics(mine()); $('.print').onclick = () => print(); own.onclick = e => { const b = e.target.closest('.rm'); if (b) { store.set('mine', mine().filter((_, i) => i !== +b.dataset.i)); list(); } };
-draw(); list(); swing(1.8);
+$('.ics').onclick = () => ics([read()]); $('.all-ics').onclick = () => ics(mine()); $('.turn').onclick = () => { want = 1 - want; $('.turn').textContent = T(want ? 'Turn it back' : 'Turn the tag over'); if (still) { side = want; draw(); return; } turn = 0; sound.click(520, .05, .08); swing(.9); };
+/* A sheet of tags to cut out */
+const sheet = es => { $('.tag-sheet')?.remove(); const d = document.createElement('div'); d.className = 'tag-sheet'; d.innerHTML = es.map(e => { const w = work(e), row = (k, x) => `<div><dt>${esc(T(k))}</dt><dd>${fmt(x)}</dd></div>`; return `<article><i></i><h3>${esc(e.n || T('Fire extinguisher'))}</h3><p>${esc(T(RULE[e.t][3]))}</p><dl>${row('Next service', w.service)}${row('Next refill', w.refill)}${row('Next pressure test', w.test)}${row('Retire it', w.end)}</dl>${qrSvg(link(e))}<small>${esc(T('Scan to see when it is due'))}</small><b translate="no">JANGRA FIRE</b></article>`; }).join(''); document.body.append(d); document.documentElement.classList.add('tags-only'); print(); };
+addEventListener('afterprint', () => document.documentElement.classList.remove('tags-only')); $('.print').onclick = () => sheet(mine()); $('.print1').onclick = () => sheet([read()]); own.onclick = e => { const b = e.target.closest('.rm'); if (b) { store.set('mine', mine().filter((_, i) => i !== +b.dataset.i)); list(); } };
+draw(); list(); scanned(); addEventListener('hashchange', scanned); swing(1.8);
 /* The one-minute look */
 const boxes = $$('.checks input'), dots = $$('.look-pic i'), tell = $('.look-say');
 $$('.checks li').forEach((l, i) => { l.addEventListener('pointerenter', () => dots[i].classList.add('at')); l.addEventListener('pointerleave', () => dots[i].classList.remove('at')); });

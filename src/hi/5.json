@@ -10,5 +10,12 @@
 "Too far. It falls short.": "बहुत दूर। धार पहुँचेगी नहीं।",
 "Close enough. Aim at the base.": "दूरी ठीक है। जड़ पर निशाना लगाएँ।",
 "Fill it again": "फिर से भरें",
-"Sound": "आवाज़"
+"Sound": "आवाज़",
+"This comes from the tag you scanned.": "यह उस टैग की जानकारी है जिसे आपने स्कैन किया।",
+"Turn the tag over": "टैग पलटें",
+"Turn it back": "वापस पलटें",
+"Print this tag": "यह टैग प्रिंट करें",
+"Scan to see when it is due": "तारीखें देखने के लिए स्कैन करें",
+"Code for this tag": "इस टैग का कोड",
+"Kept on this device only. Nothing is sent anywhere. Print the tags, hang them up, and anyone can scan one to see its dates.": "सिर्फ़ इसी डिवाइस पर रहता है। कहीं कुछ नहीं भेजा जाता। टैग प्रिंट करके टाँग दें, फिर कोई भी स्कैन करके तारीखें देख सकता है।"
 }
