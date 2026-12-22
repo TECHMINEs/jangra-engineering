@@ -1,5 +1,7 @@
 // A bare red cylinder, and the firm's own label to wrap round it.
+import { pictures } from './picto.js';
 import { $, T, sound, still, product, picOf } from './site.js';
+pictures(document.querySelector('.four'), ['make', 'fill', 'serve', 'send']);
 const box = $('.ab-stage'), range = $('input', box), say = $('.ab-say');
 import('./3d/stage.js').then(async ({ THREE, make, Stage, fonts, damp, clamp, shadow }) => {
   await fonts(); const { wrapLabel } = await import('./labels.js'), stage = new Stage($('canvas', box)), { scene, camera } = stage, rig = new THREE.Group(), x = make('abc-stored-pressure', 5); scene.add(rig); rig.add(x.root, shadow(4.4, 2.4));

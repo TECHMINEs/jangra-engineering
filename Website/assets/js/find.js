@@ -1,5 +1,7 @@
+import { pictures } from './picto.js';
 import './which.js';
 import { $, $$, T, product, nameOf, picOf, marksOf, pages, esc, DATA } from './site.js';
+pictures(document.querySelector('.nevers'), ['oil', 'live', 'jet', 'stay']);
 const form = $('#finder'), out = $('.find-a'), q = new URLSearchParams(location.search);
 (q.get('burning') || '').split('').forEach(b => { const i = $(`input[name=b][value="${b}"]`); if (i) i.checked = true; });
 const pl = q.get('place') && $(`input[name=p][value="${CSS.escape(q.get('place'))}"]`); if (pl) { pl.checked = true; if (!q.get('burning')) ['B', 'E'].forEach(b => { $(`input[name=b][value=${b}]`).checked = true; }); }

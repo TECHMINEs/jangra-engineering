@@ -1,8 +1,10 @@
 // Six fires. Pick the right answer, then really use it.
+import { pictures } from './picto.js';
 import { THREE, make, Stage, fonts, damp, clamp, shadow } from './3d/stage.js';
 import { FX, COLS } from './3d/fx.js';
 import { world } from './world.js';
 import { $, $$, T, esc, sound, still, store, product, picOf, pages } from './site.js';
+pictures(document.querySelector('.moves'), ['pull', 'aim', 'squeeze', 'sweep']);
 
 const game = $('.game'), room = $('.g-room'), say = $('.g-say'), pick = $('.g-pick'), act = $('.g-act'), btn = $('.g-do'), end = $('.g-end'), bar = $('.g-bar'), TAU = Math.PI * 2;
 /* The five things you could do */

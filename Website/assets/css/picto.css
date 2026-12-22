@@ -1,0 +1,24 @@
+/* Moving pictures: see picto.js. Everything rests in its first pose and moves only while its item has .run */
+.pic{display:block;width:100%;max-width:340px;height:auto;margin:0 0 18px;overflow:hidden;color:inherit}
+.pic .ik{fill:currentColor}.pic .rd{fill:#d6200f}.pic .yl{fill:#ffde00}.pic .bl{fill:#2f86e8}.pic .wh{fill:#fff}.pic .gy{fill:#7d7a74}
+.pic .ln{fill:none;stroke:currentColor;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.pic .th{stroke-width:9}.pic .pn{fill:none;stroke:#ffb400;stroke-width:8;stroke-linecap:round}.pic .fl-l{fill:none;stroke:currentColor;stroke-width:4}
+.pic .p-fl{animation:p-lick .9s ease-in-out infinite alternate}@keyframes p-lick{from{transform:skewX(-3deg) scaleY(.95)}to{transform:skewX(4deg) scaleY(1.05)}}
+.pic .p-grow{transition:transform .5s .55s cubic-bezier(.2,1.5,.4,1)}.run .p-grow{transform:scale(2.7,2.1)}
+.pic .p-tip{transition:transform .45s var(--ease)}.run .p-tip{transform:rotate(68deg)}.pic .p-pour{opacity:0;transition:opacity .2s}.run .p-pour{opacity:1;transition-delay:.25s}
+.pic .p-jet{fill:none;stroke:#2f86e8;stroke-width:11;stroke-linecap:round;stroke-dasharray:140;stroke-dashoffset:141}.run .p-jet{stroke-dashoffset:0;transition:stroke-dashoffset .4s linear}.pic .p-hard{stroke-width:14}
+.pic .p-zap{fill:none;stroke:#ffb400;stroke-width:7;stroke-linejoin:round;opacity:0}.run .p-zap{animation:p-zap .38s .45s linear 6}@keyframes p-zap{0%,64%{opacity:1}65%,100%{opacity:0}}
+.run .p-shock{animation:p-shock .09s .45s 26 alternate}@keyframes p-shock{from{transform:translateX(-5px)}to{transform:translateX(5px) rotate(3deg)}}
+.pic .p-spit{opacity:0}.run .p-spit{animation:p-spit 1.1s calc(var(--d,.3s)) cubic-bezier(.2,.8,.5,1) forwards}@keyframes p-spit{0%{opacity:0}15%{opacity:1}100%{opacity:1}}.pic g[style]{transition:transform 0s}.run g[style]{transform:var(--t);transition:transform .8s var(--d) cubic-bezier(.15,.8,.5,1)}
+.pic .p-smoke{transform:translateY(-64px);transition:transform 1s var(--ease)}.run .p-smoke{transform:translateY(64px);transition:transform 2.3s cubic-bezier(.4,0,.6,1)}
+.pic .p-ring{transition:transform .5s var(--ease)}.run .p-ring{transform:translate(64px,-4px);transition:transform .8s .25s cubic-bezier(.5,-.4,.4,1)}
+.pic .p-aim{fill:none;stroke:#d6200f;stroke-width:6;stroke-dasharray:3 12;stroke-linecap:round;opacity:0;transition:opacity .3s}.run .p-aim{opacity:1;animation:p-aim .6s linear infinite}@keyframes p-aim{to{stroke-dashoffset:-15}}
+.pic .p-tar{fill:none;stroke:currentColor;stroke-width:6;opacity:0;transform-box:fill-box;transform-origin:center}.run .p-tar{animation:p-tar .9s .3s var(--ease) infinite}@keyframes p-tar{0%{opacity:0;transform:scale(2)}45%,80%{opacity:1;transform:none}100%{opacity:0}}
+.pic .p-lev{transition:transform .35s var(--ease)}.run .p-lev{transform:rotate(15deg);transition:transform .6s .2s var(--ease)}
+.pic .p-puff{fill:#fff;opacity:0}.run .p-puff{animation:p-puff .55s .6s ease-out 4 both}@keyframes p-puff{from{opacity:.95;transform:translate(0,-14px)}to{opacity:0;transform:translate(-26px,16px)}}
+.pic .p-fan{fill:#fff;opacity:0;transition:opacity .2s}.run .p-fan{opacity:.95;animation:p-fan .55s ease-in-out infinite alternate}@keyframes p-fan{from{transform:rotate(-5deg)}to{transform:rotate(10deg)}}
+.pic .p-die{transition:transform .3s}.run .p-die{transform:scale(.02);transition:transform 1s .6s ease-in}.run .p-late{transition-delay:1.1s}
+.pic .p-band{transform:scaleX(0);transform-origin:112px 0;transition:transform .3s}.run .p-band{transform:none;transition:transform .8s 1.1s var(--ease)}.pic .p-cap{transform:translateY(-34px);transition:transform .4s var(--ease)}.run .p-cap{transform:none;transition:transform .5s .2s cubic-bezier(.4,0,.6,1.5)}.pic .p-hs{stroke-dasharray:150;stroke-dashoffset:151;transition:stroke-dashoffset .3s}.run .p-hs{stroke-dashoffset:0;transition:stroke-dashoffset .6s .65s var(--ease)}.run .p-spin{animation:p-spin 1.3s linear infinite}@keyframes p-spin{to{transform:rotate(360deg)}}
+.pic .p-level{transform:scaleY(.06);transform-origin:0 172px;transition:transform .4s}.run .p-level{transform:none;transition:transform 2.1s .2s linear}.pic .p-drop{opacity:0}.run .p-drop{opacity:1;animation:p-drop .35s linear 6}@keyframes p-drop{from{transform:translateY(-14px)}to{transform:translateY(18px)}}
+.pic .p-need{transform:rotate(-84deg);transition:transform .5s var(--ease)}.run .p-need{transform:none;transition:transform 1.3s .2s cubic-bezier(.3,1.6,.5,1)}
+.pic .p-truck{transform:translateX(-26px);transition:transform .8s var(--ease)}.run .p-truck{transform:translateX(26px);transition:transform 2.4s var(--ease)}.pic .p-road{fill:none;stroke:currentColor;stroke-width:4;stroke-dasharray:26 18}.run .p-road{animation:p-road .35s linear infinite}@keyframes p-road{to{stroke-dashoffset:44}}
+@media(max-width:520px){.pic{max-width:270px}}
