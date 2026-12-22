@@ -34,7 +34,8 @@ python3 serve.py 5800         # preview at http://localhost:5800
 | `src/products.json` | The products: sizes, specifications, uses |
 | `src/contact.json` | Phone, WhatsApp, email, address |
 | `src/hi/` | Hindi, phrase by phrase |
-| `Website/assets/js/world.js` | The moving backdrop that burns, foams and pours between sections |
+| `Website/assets/css/site.css` | The one set of colours, for the light and the dark theme, and everything pages share |
+| `Website/assets/js/hang.js` | The service tag that swings on its cord |
 | `Website/assets/js/3d/` | The extinguisher models and the home page film |
 | `tools/` | Makes the logo files and product pictures |
 

@@ -54,10 +54,8 @@
 "it could be. Look at the top first.": "में से कोई एक। पहले ऊपर देखें।",
 "Not sure? Look at the top and the label": "पक्का नहीं? ऊपर का हिस्सा और लेबल देखें",
 "Tell yours from its top and its label": "ऊपर के हिस्से और लेबल से अपना पहचानें",
-"Scenes on this page": "इस पेज के दृश्य",
 "Start": "शुरू",
 "How many": "कितने",
-"Dates": "तारीखें",
 "The works": "हमारा कारखाना",
 "Five minutes": "पाँच मिनट",
 "One living room, from the first flame. Drag the time, or let it run.": "एक बैठक, पहली लपट से। समय को खींचें, या चलने दें।",
@@ -183,5 +181,12 @@
 "Refill": "रिफिल",
 "Pressure test": "प्रेशर टेस्ट",
 "This is the one we print. Tap a line below it to be taken there.": "यही लेबल हम छापते हैं। नीचे की किसी लाइन पर टैप करें, वह जगह दिख जाएगी।",
-"The letter tells you what is burning. Green works. Red is dangerous.": "अक्षर बताता है कि क्या जल रहा है। हरा काम करता है, लाल खतरनाक है।"
+"The letter tells you what is burning. Green works. Red is dangerous.": "अक्षर बताता है कि क्या जल रहा है। हरा काम करता है, लाल खतरनाक है।",
+"Service tag": "सर्विस टैग",
+"Turn it over": "पलटें",
+"Dark theme": "गहरा रंग",
+"Hold to put it out": "बुझाने के लिए दबाए रखें",
+"This one works.": "यह सच में चलता है।",
+"Anand Parbat, since 1965": "आनंद पर्वत, 1965 से",
+"Drag them along, or pick what could burn.": "खींचकर देखें, या चुनें कि क्या जल सकता है।"
 }

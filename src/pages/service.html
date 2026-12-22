@@ -1,26 +1,27 @@
 <!--
 title: Refill and service dates
 desc: Work out when a fire extinguisher is due for its yearly service, refill and pressure test, put the dates in your phone and keep a list of all of yours.
-field: red
+field: yellow
 js: service.js,years.js
 css: service.css
 -->
-<section class="due red on-dark" id="dates">
+<section class="due yellow" id="dates">
 <div class="due-l"><h1>When is it due?</h1><p class="from-tag" hidden>This comes from the tag you scanned.</p>
 <form class="due-f"><label class="field f2"><span>What type is it?</span><select name="t"><option value="ps">ABC or dry powder, with a gauge</option><option value="pc">Dry powder, with a gas cartridge</option><option value="w">Water</option><option value="f">Foam</option><option value="co2">CO₂</option></select></label>
 <p class="f2 due-w"><a href="{{root}}find.html#which">Not sure? Look at the top and the label</a></p>
 <fieldset class="ym"><legend>Made in</legend><select name="mm" aria-label="Month"></select><select name="my" aria-label="Year"></select></fieldset>
 <fieldset class="ym"><legend>Last refilled</legend><select name="rm" aria-label="Month"></select><select name="ry" aria-label="Year"></select></fieldset>
 <label class="field f2"><span>Where does it hang?</span><input type="text" name="n" maxlength="40" placeholder="Kitchen door"></label>
-<div class="btns f2"><button class="btn yellow-b" type="submit">Keep it on my list</button><button class="btn line-b ics" type="button">Put the dates in my phone</button></div></form></div>
-<div class="tag-w"><div class="tag" aria-live="polite"><i class="hole"></i><div class="tag-in"></div></div><div class="tag-b"><button class="btn line-b turn" type="button">Turn the tag over</button><button class="btn line-b print1" type="button">Print this tag</button></div></div>
+<div class="btns f2"><button class="btn red-b" type="submit">Keep it on my list</button><button class="btn line-b ics" type="button">Put the dates in my phone</button></div></form></div>
+<div class="tag-w"><svg class="cord" aria-hidden="true"><path/></svg><div class="tag"><div class="tag-3d"><div class="tag-f"></div><div class="tag-k"></div></div></div>
+<div class="tag-b"><button class="btn turn" type="button">Turn it over</button><button class="btn line-b print1" type="button">Print this tag</button></div></div>
 </section>
-<section class="mine yellow" hidden><div class="head-row"><h2>Yours</h2><p class="lead">Kept on this device only. Nothing is sent anywhere. Print the tags, hang them up, and anyone can scan one to see its dates.</p></div><ul class="own"></ul><div class="btns"><button class="btn all-ics">All the dates in my phone</button><button class="btn line-b print">Print tags</button><a class="btn line-b ask-own" href="{{root}}contact.html?for=service&amp;mine=1">Ask us to service these</a></div></section>
+<section class="mine grey" hidden><div class="head-row"><h2>Yours</h2><p class="lead">Kept on this device only. Nothing is sent anywhere. Print the tags, hang them up, and anyone can scan one to see its dates.</p></div><ul class="own"></ul><div class="btns"><button class="btn all-ics">All the dates in my phone</button><button class="btn line-b print">Print tags</button><a class="btn line-b ask-own" href="{{root}}contact.html?for=service&amp;mine=1">Ask us to service these</a></div></section>
 <section class="look"><div class="head-row"><h2>Look it over in a minute</h2><p class="lead">Do this every month. Stand in front of yours and tap each one that is right.</p></div>
 <div class="look-in"><div class="look-pic">{{pic:abc-stored-pressure:big}}<i style="left:47%;top:20.500%" data-n="1"></i><i style="left:66%;top:16.500%" data-n="2"></i><i style="left:16%;top:42%" data-n="3"></i><i style="left:19%;top:80%" data-n="4"></i><i style="left:62%;top:36%" data-n="5"></i><i style="left:70%;top:70%" data-n="6"></i></div>
 <ol class="checks"><li><label><input type="checkbox"><span><b>The needle is in the green</b>Red on the left means the gas has leaked.</span></label></li><li><label><input type="checkbox"><span><b>The pin and seal are in place</b>A missing seal means someone may have used it.</span></label></li><li><label><input type="checkbox"><span><b>The hose has no cracks</b>Bend it gently and look along it.</span></label></li><li><label><input type="checkbox"><span><b>The nozzle is clear</b>Insects like to nest in there.</span></label></li><li><label><input type="checkbox"><span><b>No dents or rust</b>Damage to the body means it must be tested or retired.</span></label></li><li><label><input type="checkbox"><span><b>You can read the label</b>So can a stranger, in a hurry.</span></label></li></ol></div>
 <p class="look-say" role="status"></p></section>
-<section class="often blue on-dark"><div class="head-row"><h2>Fifteen years on the wall</h2><p class="lead">Drag the year. Each line shows what that type needs, counted from the day it was made.</p></div><div class="scroll"><table><thead><tr><th>Type</th><th>Look it over</th><th>Service</th><th>Refill</th><th>Pressure test</th><th>Retire</th></tr></thead><tbody>
+<section class="often black on-dark"><div class="head-row"><h2>Fifteen years on the wall</h2><p class="lead">Drag the year. Each line shows what that type needs, counted from the day it was made.</p></div><div class="scroll"><table><thead><tr><th>Type</th><th>Look it over</th><th>Service</th><th>Refill</th><th>Pressure test</th><th>Retire</th></tr></thead><tbody>
 <tr><th scope="row">Water</th><td>90 days</td><td>1 year</td><td>3 years</td><td>3 years</td><td>10 years</td></tr><tr><th scope="row">Foam</th><td>90 days</td><td>1 year</td><td>3 years</td><td>3 years</td><td>10 years</td></tr><tr><th scope="row">Powder, gas cartridge</th><td>90 days</td><td>1 year</td><td>3 years</td><td>5 years</td><td>10 years</td></tr><tr><th scope="row">Powder, stored pressure</th><td>90 days</td><td>1 year</td><td>5 years</td><td>5 years</td><td>10 years</td></tr><tr><th scope="row">CO₂</th><td>90 days</td><td>1 year</td><td>5 years</td><td>5 years</td><td>15 years</td></tr></tbody></table></div>
 <p class="after">Look yours over every 90 days as well. Refill at once after any use, however short, and whenever the needle leaves the green. From IS 2190. Your fire officer may ask for more.</p>
 <div class="btns"><a class="btn yellow-b" href="{{root}}contact.html?for=service">Ask us to service yours</a></div></section>

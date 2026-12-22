@@ -18,7 +18,7 @@ export function slab(scene) {
   return {
     g, st,
     set(area, n) { const was = st.n; st.want = 4.4 + 5.4 * Math.sqrt(area / 3000); st.cells = Math.sqrt(area) / 5; st.n = Math.min(N, n); st.size = Math.max(.92, 1.75 - n * .03); for (let i = was; i < st.n; i++) { st.drop[i] = 5 + (i - was) * .8; st.v[i] = 0; } },
-    pose(rect, w, h, p, vis) { const px = Math.min(rect.width / 12.6, rect.height / 9.4) * (.4 + .6 * vis); g.visible = vis > .01; g.position.set(rect.left + rect.width / 2 - w / 2, h / 2 - rect.top - rect.height * .56, 0); g.scale.setScalar(px); g.rotation.set(.66, 0, 0); turn.rotation.y = .72 + (p - .5) * .7 + st.rot; g.updateMatrixWorld(true); this.px = px; },
+    pose(rect, w, h, p, vis) { const px = Math.min(rect.width / 12.6, rect.height / 9.4) * (.4 + .6 * vis); g.visible = vis > .01; g.position.set(rect.left + rect.width / 2 - w / 2, h / 2 - rect.top - rect.height * .56, 0); g.scale.setScalar(px); g.rotation.set(.66, 0, 0); turn.rotation.y = .72 + (p - .5) * .7 + (st.rot % (Math.PI * 2)); g.updateMatrixWorld(true); this.px = px; },
     // Where the first one stands, so the real extinguisher can land there.
     first() { spot(0, st.n, st.side, P); return { p: turn.localToWorld(P.clone()), s: st.size * this.px }; },
     frame(dt) {
@@ -28,7 +28,7 @@ export function slab(scene) {
       let busy = Math.abs(st.side - st.want) > .003;
       for (let i = 0; i < N; i++) {
         if (st.drop[i] > 0 && i < st.n) { st.v[i] -= 34 * dt; st.drop[i] += st.v[i] * dt; busy = true; if (st.drop[i] <= 0) { st.drop[i] = 0; if (st.v[i] < -4) { st.v[i] *= -.32; st.drop[i] = .001; } else st.v[i] = 0; } }
-        spot(i, st.n, s, P); const on = i < st.n, k = on ? st.size : 0, d = st.drop[i]; SC.setScalar(i ? k : 0); P.y = d; M.compose(P, Q.identity(), SC); minis.forEach(m => m.setMatrixAt(i, M)); P.y = .02; const r = on ? Math.max(0, 1 - d / 5) * st.size * .42 : 0; SC.setScalar(r); M.compose(P, Q, SC); ring.setMatrixAt(i, M);
+        spot(i, st.n, s, P); const on = i < st.n, k = on ? st.size : 0, d = st.drop[i]; SC.setScalar(k); P.y = d; M.compose(P, Q.identity(), SC); minis.forEach(m => m.setMatrixAt(i, M)); P.y = .02; const r = on ? Math.max(0, 1 - d / 5) * st.size * .42 : 0; SC.setScalar(r); M.compose(P, Q, SC); ring.setMatrixAt(i, M);
       }
       minis.forEach(m => { m.instanceMatrix.needsUpdate = true; }); ring.instanceMatrix.needsUpdate = true; return busy;
     },

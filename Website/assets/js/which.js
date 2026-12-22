@@ -16,10 +16,10 @@ function show(quiet) {
   const opts = [...new Set(KIND.filter(k => k[3] === top).flatMap(k => k[4]))].sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
   if (top && two.dataset.top !== top) { two.dataset.top = top; $('.pick', two).innerHTML = [...opts, 'none'].map(o => `<label><input type="radio" name="wl" value="${o}"><span>${o === 'none' ? esc(T('No label left')) : `<i class="marks">${marksOf(o)}</i><em class="skip-l">${o}</em>`}</span></label>`).join(''); }
   two.classList.toggle('on', !!top);
-  if (none) out.innerHTML = stay('', T('Then do not trust it'), T('Without a label nobody can know what is inside, and the wrong one can spread a fire. Take it off the wall and have it checked or replaced.'), link('yellow-b', 'contact.html', T('Ask us about it')));
+  if (none) out.innerHTML = stay('', T('Then do not trust it'), T('Without a label nobody can know what is inside, and the wrong one can spread a fire. Take it off the wall and have it checked or replaced.'), link('red-b', 'contact.html', T('Ask us about it')));
   else if (top && let2 && left.length === 1) {
     const [id, s, , , , t] = left[0], p = product(id), not = p.not[0] ? `<p class="wh-no"><b>${esc(T('Not for'))}</b> ${esc(T(p.not[0]))}</p>` : '';
-    out.innerHTML = stay(not, nameOf(p), let2 === 'BC' ? T('For oil, gas and live equipment. BC powder does little on wood or paper.') : T(p.line), link('yellow-b', `service.html?t=${t}`, T('When is it due?')) + link('line-b', `products/${id}.html?size=${s}`, T('See inside it')));
+    out.innerHTML = stay(not, nameOf(p), let2 === 'BC' ? T('For oil, gas and live equipment. BC powder does little on wood or paper.') : T(p.line), link('red-b', `service.html?t=${t}`, T('When is it due?')) + link('line-b', `products/${id}.html?size=${s}`, T('See inside it')));
   } else out.innerHTML = `<p class="wh-n"><b>${left.length}</b> ${esc(top ? T('it could be. Now read the letters.') : T('it could be. Look at the top first.'))}</p>`;
 }
 box.addEventListener('change', e => { if (e.target.name === 'wt') { top = e.target.value; let2 = ''; two.dataset.top = ''; } else let2 = e.target.value; show(); if (let2 && innerWidth < 820) out.scrollIntoView({ block: 'end', behavior: still ? 'auto' : 'smooth' }); });
