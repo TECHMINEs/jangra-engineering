@@ -22,7 +22,7 @@ These are left off the site until the firm confirms them. Fill them in `src/cont
 
 ## What can be printed
 
-Each product page has a one-page data sheet. The planner, the wall notice, the service tags and the enquiry also print on clean A4, or save as PDF from the print window.
+Each product page has a one-page data sheet. The planner, the wall notice, the service tags, the fire drill record and the enquiry also print on clean A4, or save as PDF from the print window.
 
 ## Where the present facts come from
 
