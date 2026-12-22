@@ -85,7 +85,7 @@ svg:not(.mark){fill:currentColor}
   .top-nav{position:fixed;inset:var(--bar) 0 0;height:calc(100dvh - var(--bar));background:var(--yellow);color:var(--on-yellow);flex-direction:column;gap:0;padding:clamp(30px,7vh,64px) var(--pad) 40px;font-size:clamp(2.1rem,6.4vh,3.4rem);font-weight:700;overflow:auto;visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .45s var(--ease),visibility .45s}
   .top-nav a{padding:.24em 0 .1em;border-bottom:3px solid var(--on-yellow)}.top-nav a[aria-current]{border-color:var(--on-yellow);color:var(--red)}[data-lights=off] .top-nav a[aria-current]{color:#fff}.nav-contact{display:block}
   .menu-open .top-nav{visibility:visible;clip-path:inset(0)}.menu-open{overflow:hidden}}
-@media(max-width:640px){:root{--bar:62px}.top-logo{width:72px}.list-b span,.top .icon-b[data-open=search]{display:none}.top-tools{gap:6px}.sos{padding:12px 11px 8px;font-size:1.1rem}.power{width:36px}.lang{font-size:1.05rem}}
+@media(max-width:640px){:root{--bar:62px}.top-logo{width:72px}.top .icon-b[data-open=search]{display:none}.list-b span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.top-tools{gap:6px}.sos{padding:12px 11px 8px;font-size:1.1rem}.power{width:36px}.lang{font-size:1.05rem}}
 @media(max-width:380px){.list-b{display:none}}
 
 /* Dialogs, toast */

@@ -26,7 +26,7 @@ export async function film() {
   const inside = { stored: [[0, 0, .5, 1.12, -.25], [0, 1, .42, 1.1, .1], [0, 0, .86, .5, .12], [1, 0, .56, 1.72, -.2]], cartridge: [[0, 0, .5, 1.12, -.25], [0, 1, .5, 1.1, .1], [0, 0, .9, .44, .2], [1, 0, .58, 1.66, -.2]] };
   let K = [], at = {}, kind = 'stored', H = 1, W = 1, slim = false, stand;
   const plan = () => {
-    H = innerHeight; W = stage.w; slim = W < 820 || W / H < 1; K = []; let Y = 0;
+    H = innerHeight; W = stage.w; at.span = $('.stands').scrollWidth; slim = W < 820 || W / H < 1; K = []; let Y = 0;
     for (const k in S) { const r = S[k].getBoundingClientRect(); at[k] = [r.top + scrollY, r.top + scrollY + Math.max(0, r.height - H)]; }
     const key = (y, slot, o) => K.push({ y, slot, id: ABC, size: 5, ay: .5, show: 1, yaw: 0, roll: 0, tilt: .06, ex: 0, xr: 0, pr: 1, sh: 0, bare: 0, k: 9, ...o, yaw: Y + (o.yaw || 0) });
     const hold = (k, o, d = .3) => { key(at[k][0], slotOf(k), o); key(at[k][1], slotOf(k), { ...o, yaw: (o.yaw || 0) + d }); };
@@ -100,7 +100,7 @@ export async function film() {
   };
   const page = y => {
     for (const k of ['burn-a', 'burn-b', 'burn-c', 'burn-e', 'apart', 'range']) { const [a, b] = at[k]; if (y > a - H * 1.1 && y < b + H * 1.1) S[k].style.setProperty('--p', k === 'apart' ? clamp((y - a) / ((b - a) * .2)).toFixed(3) : clamp((y - a + H) / (b - a + 2 * H)).toFixed(3)); }
-    { const [a, b] = at.range; if (y > a - H * 1.2 && y < b + H * 1.2) stands.style.transform = `translate3d(${-(stands.scrollWidth - W) * clamp((y - a) / (b - a))}px,0,0)`; }
+    { const [a, b] = at.range; if (y > a - H * 1.2 && y < b + H * 1.2) stands.style.transform = `translate3d(${-(at.span - W) * clamp((y - a) / (b - a))}px,0,0)`; }
     { const [a, b] = at.apart, q = clamp((y - a) / (b - a)) * 3.999, i = Math.min(3, Math.floor(q) + (q % 1 > .8 ? 1 : 0)); if (i !== stepI || !apartOl()[i].classList.contains('on')) one(apartOl(), stepI = i); }
     { const [a, b] = at.dates, q = clamp((y - a) / (b - a)) * 3.999, i = Math.min(3, Math.floor(q) + (q % 1 > .8 ? 1 : 0)); if (i !== calI) one(cal, calI = i); }
     const bi = burns.findIndex(k => y > at[k][0] - H * .5 && y < at[k][1] + H * .5); nav.classList.toggle('show', bi >= 0); if (bi !== nav.i) { nav.i = bi; one(navA, bi); }
