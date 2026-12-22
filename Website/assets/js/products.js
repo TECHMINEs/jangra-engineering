@@ -4,9 +4,9 @@ const line = $('.line-in'), wrap = $('.hangers'), url = new URL(location.href), 
 for (const n of ['c', 'g']) { const v = url.searchParams.get(n), i = v && $(`.filters input[name=${n}][value="${CSS.escape(v)}"]`); if (i) i.checked = true; }
 const items = $$('.pcard', wrap).map((el, i) => ({ el, pic: $('.pcard-pic', el), i, slot: i, at: i, a: 0, w: 0, fall: 0, on: true, x: 0 }));
 let W, H, gap, off = 0, vel = 0, held = null, moved = 0, run = false, last = 0, on = false, vis = items.length, dash = 0, drift = still ? 0 : 42;
-const rails = $$('.rail path'), top = x => H * .105 + Math.sin(x / W * 5.2 + 1.1) * H * .042 + 14;
+const rails = $$('.rail path'), top = x => H * .075 + Math.sin(x / W * 5.2 + 1.1) * H * .034 + 14;
 const size = () => {
-  W = line.clientWidth; H = line.clientHeight; gap = Math.max(W < 640 ? W * .66 : 290, (W + 260) / items.length); const ph = Math.max(210, Math.min(H * .62, H - (document.documentElement.lang === 'hi' ? 306 : 292), 560)); wrap.style.setProperty('--gap', gap + 'px'); wrap.style.setProperty('--ph', ph + 'px');
+  W = line.clientWidth; H = line.clientHeight; gap = Math.max(W < 640 ? W * .66 : 290, (W + 260) / items.length); const ph = Math.max(210, Math.min(H * .6, H - (document.documentElement.lang === 'hi' ? 306 : 292), 560)); wrap.style.setProperty('--gap', gap + 'px'); wrap.style.setProperty('--ph', ph + 'px');
   let d = ''; for (let x = -40; x <= W + 40; x += 20) d += (d ? 'L' : 'M') + x + ' ' + top(x).toFixed(1); rails.forEach(p => p.setAttribute('d', d)); kick();
 };
 const loops = () => vis * gap >= W + gap * .9;

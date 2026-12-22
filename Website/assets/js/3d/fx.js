@@ -16,7 +16,7 @@ export class FX {
         float u=(p.x-zone.x)/(zone.y-zone.x),y=(p.y-zone.z)/zone.w;if(y<0.||y>1.7||u<-.08||u>1.08)discard;
         float s=zone.w,X=p.x/s,Y=y;
         float q=n(vec2(X*4.6,Y*1.5-t*1.9))*.58+n(vec2(X*9.5+9.,Y*3.1-t*3.2))*.3+n(vec2(X*19.,Y*6.5-t*5.))*.12;
-        float sway=(n(vec2(X*1.6,Y*1.4-t*1.1))-.5)*.13*y,e=smoothstep(-.02,.13,u+sway)*smoothstep(1.02,.87,u+sway);
+        float sway=(n(vec2(X*1.6,Y*1.4-t*1.1))-.5)*.13*y,m=clamp(1.-pow(abs(u+sway-.5)*2.,2.),0.,1.),e=smoothstep(-.02,.13,u+sway)*smoothstep(1.02,.87,u+sway)*mix(1.,sqrt(m),smoothstep(.02,.4,y)*.8);
         float a=at(u+sway)*e,lump=.5+.75*n(vec2(X*2.3+3.,t*.45)),v=a*(lump*1.05+.12)-y*.98+(q-.5)*1.25*smoothstep(-.05,.45,y),w=clamp(fwidth(v)*1.1,.004,.05);
         vec3 red=mix(vec3(1.,.24,.03),vec3(.84,.125,.06),day),org=vec3(1.,.5,.02),core=mix(vec3(1.,.93,.55),vec3(1.,.96,.72),day);
         red=mix(red,vec3(.12,.36,.86),gas);org=mix(org,vec3(.35,.66,1.),gas);core=mix(core,vec3(.9,.97,1.),gas);float k1=smoothstep(.10-w,.10+w,v),k2=smoothstep(.33-w,.33+w,v),k3=smoothstep(.6-w,.6+w,v);
@@ -36,7 +36,7 @@ export class FX {
   }
   size() { const { w, h, renderer } = this.stage; this.flat.right = w; this.flat.top = h; this.flat.updateProjectionMatrix(); this.fire.uniforms.res.value.set(w, h); this.powder.uniforms.px.value = renderer.getPixelRatio(); }
   place(x0, x1, floor, h) { this.zone = [x0, x1]; this.floor = floor; this.h = h; this.fire.uniforms.zone.value.set(x0, x1, floor - 2, h); }
-  day(t, fire, powder = fire) { this.fire.uniforms.t.value = t; this.fire.uniforms.day.value = fire ? 1 : 0; this.powder.uniforms.day.value = powder ? 1 : 0; }
+  day(t, fire, powder = fire) { this.fire.uniforms.t.value = t; this.fire.uniforms.day.value = +fire; this.powder.uniforms.day.value = +powder; }
   puff(k, x, y, vx, vy, s, g, l) { const p = this.P[this.next++ % MAX]; Object.assign(p, { x, y, vx, vy, k, s: k ? s * .7 : s, g: k ? g * (k > 1 ? .22 : .1) : g }); p.l = p.L = l; }
   jet(kind, dt, x, y, dx, dy, level = 1) { const k = clamp(this.stage.w / 1200, .55, 1.25); this.owed += dt * 190; while (this.owed > 1) { this.owed--; const j = (Math.random() - .5) * .17, sp = (1050 + Math.random() * 380) * k * level, z = Math.random() * 16; this.puff(kind, x + dx * z, y + dy * z, (dx - dy * j) * sp, (dy + dx * j) * sp, (9 + Math.random() * 7) * k, (95 + Math.random() * 120) * k, 1 + Math.random() * .9); } }
   // The speed a jet must leave with to land dx, dy away, allowing for drag and for how it falls.

@@ -38,18 +38,21 @@ matchMedia('(min-width:1181px)').addEventListener('change', () => menu(false));
 addEventListener('pageshow', () => menu(false));
 
 /* Lights */
-const power = $('.power'), html = document.documentElement;
-const lit = () => html.dataset.lights !== 'off';
-const showLights = () => { power.setAttribute('aria-checked', lit()); $('meta[name=theme-color]').content = lit() ? '#ffffff' : '#070a07'; dispatchEvent(new CustomEvent('lights', { detail: lit() })); };
-power.onclick = () => {
-  const off = lit(), flip = () => { off ? html.dataset.lights = 'off' : delete html.dataset.lights; showLights(); };
-  try { localStorage.setItem('jangra-lights', off ? 'off' : 'on'); } catch { }
-  sound.click();
-  if (still || !document.startViewTransition) return flip();
-  document.startViewTransition(flip);
-};
-showLights();
-addEventListener('pointermove', e => { if (!lit() && e.pointerType === 'mouse') { html.style.setProperty('--tx', e.clientX + 'px'); html.style.setProperty('--ty', e.clientY + 'px'); } }, { passive: true });
+// What is saved on the device is the only truth. Every page reads it as it opens, when you come back to it, and when another tab changes it.
+const power = $('.power'), html = document.documentElement, KEY = 'jangra-lights'; let turnT, lamp = html.dataset.lights !== 'off';
+const saved = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return lamp; } };
+// How dark the page is at this moment, 0 to 1. The 3D and the backdrop follow it, so everything turns together.
+export const night = () => html.classList.contains('turning') ? +getComputedStyle(html).getPropertyValue('--night') || 0 : lamp ? 0 : 1;
+export const turning = () => html.classList.contains('turning');
+function lights(on, first) {
+  if (on === lamp && !first) return;
+  lamp = on; if (!first && !still) { html.classList.add('turning'); void html.offsetWidth; clearTimeout(turnT); turnT = setTimeout(() => { html.classList.remove('turning'); dispatchEvent(new CustomEvent('lights', { detail: lamp })); }, 480); }
+  on ? delete html.dataset.lights : html.dataset.lights = 'off'; power.setAttribute('aria-checked', on); $('meta[name=theme-color]').content = on ? '#ffffff' : '#0a0f09'; dispatchEvent(new CustomEvent('lights', { detail: on }));
+}
+power.onclick = () => { const on = !lamp; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { } sound.click(); lights(on); };
+lights(lamp, true);
+addEventListener('pageshow', () => lights(saved())); addEventListener('storage', e => { if (e.key === KEY || e.key === null) lights(saved()); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) lights(saved()); });
+const torch = $('.torch'); let torchT, tq = 0; addEventListener('pointermove', e => { if (lamp || e.pointerType !== 'mouse') return; const { clientX: x, clientY: y } = e; if (!tq) tq = requestAnimationFrame(() => { tq = 0; torch.style.transform = `translate3d(${x}px,${y}px,0)`; }); torch.classList.add('lit'); clearTimeout(torchT); torchT = setTimeout(() => torch.classList.remove('lit'), 1400); }, { passive: true });
 
 /* Sound: made on the spot, never downloaded, and only ever after a press */
 let ac, hiss, hissGain;
@@ -120,8 +123,9 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 $$('.rise').forEach(e => io.observe(e));
 export const whenNear = (el, fn, margin = '400px') => { if (!el) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin }); o.observe(el); };
 
-/* The backdrop */
-import('./world.js');
+/* The backdrop waits until the page has finished opening, so the opening itself is smooth. */
+export const opened = Promise.resolve(window.jangraVT?.finished).catch(() => { });
+opened.then(() => import('./world.js'));
 
 /* The site keeps working without a connection */
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register(root + 'sw.js').catch(() => { }));

@@ -313,9 +313,10 @@ export function make(kind, size) {
 
   // See through the shell: t runs from 0 to 1.
   const coats = []; body.traverse(o => { if (o.isMesh && o.material !== m.rubber && o.material !== m.black) { if (o.material === m.red || o.material === m.white) o.material = o.material.clone(); coats.push(o.material); } });
-  coats.forEach(c => { c.userData.t = c.transparent; });
+  // See-through from the start, at full strength, so looking inside never makes the graphics card stop to prepare a second version.
+  coats.forEach(c => { c.userData.t = c.transparent; c.transparent = true; }); body.traverse(o => { if (o.isMesh && coats.includes(o.material) && o.material.map) o.renderOrder = 1; });
   api.xray = t => {
-    coats.forEach(c => { const tr = c.userData.t || t > 0; if (tr !== c.transparent) { c.transparent = tr; c.needsUpdate = true; } c.opacity = 1 - t * (c.map ? .93 : .8); c.depthWrite = t < .02; });
+    coats.forEach(c => { c.opacity = 1 - t * (c.map ? .93 : .8); c.depthWrite = t < .02; });
     for (const n of ['agent', 'tube', 'gas']) if (parts[n]) parts[n].visible = t > .01 || api.open;
     api.seen = t > .01;
   };

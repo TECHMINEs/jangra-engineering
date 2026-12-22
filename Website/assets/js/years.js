@@ -16,8 +16,8 @@ function paint() {
   if (last >= 0 && held) sound.click(640 + n * 40, .025, .05); last = n; input.value = n; input.setAttribute('aria-valuetext', `${T('Year')} ${n}`); flag.textContent = `${T('Year')} ${n}`;
   rows.forEach((r, i) => { const t = due(r, n), l = li[i]; if (say[i].textContent !== t) say[i].textContent = t; l.classList.toggle('gone', n >= r.life); l.classList.toggle('big', n > 0 && n < r.life && !(n % r.refill && n % r.test)); $$('.yr-l i', l).forEach(m => { m.classList.toggle('on', +m.dataset.y <= n); m.classList.toggle('now', +m.dataset.y === n); }); });
 }
-const step = () => { const d = to - y; y = Math.abs(d) < .004 ? to : y + d * (held ? .45 : .14); paint(); raf = y === to ? 0 : requestAnimationFrame(step); };
-const go = v => { to = Math.max(0, Math.min(END, v)); if (still) { y = to; paint(); } else if (!raf) raf = requestAnimationFrame(step); };
+let then = 0; const step = t => { const d = to - y, f = Math.min(3, (t - then) / 16.7); then = t; y = Math.abs(d) < .004 ? to : y + d * (1 - (held ? .55 : .86) ** f); paint(); raf = y === to ? 0 : requestAnimationFrame(step); };
+const go = v => { to = Math.max(0, Math.min(END, v)); if (still) { y = to; paint(); } else if (!raf) { then = performance.now() - 16; raf = requestAnimationFrame(step); } };
 const at = e => { const b = track.getBoundingClientRect(); return (e.clientX - b.left) / b.width * END; };
 const area = $('.yr-c', box); let show = 0;
 area.addEventListener('pointerdown', e => { if (e.button) return; clearInterval(show); sound.click(640, .025, .05); held = true; area.setPointerCapture(e.pointerId); go(at(e)); input.focus({ preventScroll: true }); e.preventDefault(); });

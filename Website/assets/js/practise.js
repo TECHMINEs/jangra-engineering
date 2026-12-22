@@ -89,7 +89,7 @@ const release = () => { if (!s.spray) return; s.spray = false; sound.spray(false
     if (mode === 'pin' || mode === 'spray') { spent += dt; grow = Math.min(1.25, grow + dt * .012); }
     s.grow = damp(s.grow ?? .5, intro ? .62 : R.big ? 1.6 + grow * .5 : grow + .2, 5, dt); fx.place(s.zone[0], s.zone[1], fx.floor, H * (slim ? .2 : .3) * s.grow);
     let sum = 0; for (let c = 0; c < COLS; c++) { fx.heat[c] = damp(fx.heat[c], fx.want[c], fx.want[c] > fx.heat[c] ? 2.4 : 7, dt); sum += fx.want[c]; if (fx.want[c] > .04 && !s.spray && mode !== 'done') fx.want[c] = Math.min(1, fx.want[c] + dt * .05); }
-    fx.day(t, stage.day);
+    fx.day(t, 1 - stage.n);
     const right = f && f.ok.includes(choice); fx.power = right ? .6 : .12;
     if (mode === 'spray' && s.spray) { usedT += dt; s.charge = Math.max(0, s.charge - dt / 11); if (s.auto) { aimTo.x = s.zone[0] + (s.zone[1] - s.zone[0]) * (.5 + .5 * Math.sin(t * 1.7)); aimTo.y = fx.floor + 8; } if (!right && usedT > 1.1) wrong(); else if (right && sum < .6) { fx.want.fill(0); win(100, f.good); } else if (s.charge <= 0) over('half', 30, T('Empty'), 'You used it all and it is still burning. Aim lower next time, at the base. In real life, leave now.'); }
     hand.x = damp(hand.x, aimTo.x, 10, dt); hand.y = damp(hand.y, aimTo.y, 10, dt);
@@ -112,5 +112,6 @@ const release = () => { if (!s.spray) return; s.spray = false; sound.spray(false
   game.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button,a') || !['pin', 'spray'].includes(mode)) return; const [a, b] = spot(e); if (mode === 'pin') { if (Math.abs(a - mx) < W * .16) pull(); return; } e.preventDefault(); s.auto = false; aimTo.x = a; aimTo.y = b; press(false); });
   pick.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.dataset.k); });
   addEventListener('keydown', e => { if (mode === 'choose' && /^[1-5]$/.test(e.key) && !$('dialog[open]')) choose(Object.keys(DO)[e.key - 1]); });
-  setTimeout(() => { get('water'); get('foam'); }, 600); window.practise = { get mode() { return mode; }, choose, press, release };
+  // The other two are made ready one at a time while nothing is moving, so the first press of a card never waits.
+  const rest = ['water', 'foam'], more = () => { const k = rest.shift(); if (!k) return; const m = get(k); m.root.visible = true; stage.renderer.compileAsync(scene, camera).catch(() => { }).finally(() => { if (m !== x) m.root.visible = false; m.root.traverse(o => { const t = o.material?.map; if (t?.image) stage.renderer.initTexture(t); }); idle(more); }); }, idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 2000 }) : f => setTimeout(f, 500); idle(more); window.practise = { get mode() { return mode; }, choose, press, release };
 })().catch(e => { console.error(e); $('.g-intro .btns').remove(); $('.g-hint').textContent = T('Your browser cannot show the practice fires. The four moves below still hold.'); });

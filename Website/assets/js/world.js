@@ -1,14 +1,14 @@
 // The backdrop behind every page. Sections have no edges of their own: each one burns, pours, foams or sparks its way over the one before.
-import { still } from './site.js';
+import { still, night, turning } from './site.js';
 
 const KIND = { none: 0, flame: 1, goo: 2, gas: 3, bolt: 4, cloud: 5, shapes: 6, wave: 7, foam: 8 }, COLS = 32, MAXE = 4;
 // First and second rim colours for each kind, by day and by night.
 const RIM = {
-  flame: [['#ffb300', '#f4600c'], ['#ff7a1a', '#c2320a']], goo: [['#8a1004', '#ffb84a'], ['#5e2a00', '#c96a10']], gas: [['#bfe6ff', '#3f8fe8'], ['#7cc4ff', '#1d5fae']], bolt: [['#ffde00', '#ffffff'], ['#b9f58a', '#ffffff']],
-  cloud: [['#8d8c88', '#d3d2cd'], ['#26301f', '#1a2215']], shapes: [['#d6200f', '#14120f'], ['#2f4022', '#1b2714']], wave: [['#8fc3ff', '#2f6cc9'], ['#2c5d8f', '#16395e']], foam: [['#9fc2ef', '#dbe7f6'], ['#2c3d2b', '#1c281b']], none: [['#000', '#000'], ['#000', '#000']],
+  flame: [['#ffb300', '#f4600c'], ['#ff7a1a', '#c2320a']], goo: [['#8a1004', '#ffb84a'], ['#5e2a00', '#c96a10']], gas: [['#bfe6ff', '#3f8fe8'], ['#7cc4ff', '#1d5fae']], bolt: [['#ffde00', '#ffffff'], ['#b9f58a', '#e9ffd8']],
+  cloud: [['#8d8c88', '#d3d2cd'], ['#55694a', '#2c3a26']], shapes: [['#d6200f', '#14120f'], ['#d6200f', '#b9f58a']], wave: [['#8fc3ff', '#2f6cc9'], ['#4f9be0', '#1b4c8c']], foam: [['#9fc2ef', '#dbe7f6'], ['#6f9a63', '#33482c']], none: [['#000', '#000'], ['#000', '#000']],
 };
 const DEF = { red: 'flame', blue: 'wave', yellow: 'shapes', grey: 'foam', black: 'bolt', orange: 'goo' };
-const rgb = h => { h = h.trim().replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
+const rgb = h => { h = h.trim(); if (h[0] !== '#') { const n = h.match(/[\d.]+/g)?.map(Number) || [0, 0, 0]; return (h.startsWith('rgb') ? n.slice(0, 3).map(x => x / 255) : n.slice(0, 3)); } h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
 
 const FRAG = `#version 300 es
 precision highp float;out vec4 o;
@@ -64,37 +64,47 @@ void main(){
   o=vec4(c,1.);
 }`;
 
+const KEYS = ['yellow', 'red', 'blue', 'grey', 'black', 'orange'];
+
 class World {
   constructor() {
     const cv = this.cv = document.createElement('canvas'); cv.className = 'world'; cv.setAttribute('aria-hidden', 'true');
     const gl = this.gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return;
     const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); return x; }, pr = this.pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}')); const fs = sh(gl.FRAGMENT_SHADER, FRAG); gl.attachShader(pr, fs); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getShaderInfoLog(fs)); return; }
+    // The browser builds the drawing program on the side. The page shows its plain colours until it is ready.
+    const side = gl.getExtension('KHR_parallel_shader_compile'), wait = () => side && !gl.getProgramParameter(pr, side.COMPLETION_STATUS_KHR) ? setTimeout(wait, 30) : this.start(fs); this.ready = new Promise(r => { this.done = r; }); wait();
+  }
+  start(fs) {
+    const { cv, gl, pr } = this;
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getShaderInfoLog(fs)); this.dead = true; return this.done(); }
     gl.useProgram(pr); this.u = k => (this.us ||= {})[k] ??= gl.getUniformLocation(pr, k); gl.bindVertexArray(gl.createVertexArray());
     this.heat = new Float32Array(COLS).fill(1); this.want = new Float32Array(COLS).fill(1); this.p = { x: innerWidth / 2, y: 0, tx: innerWidth / 2, ty: 0, z: 0, tz: 0 }; this.vel = 0; this.q = 1; this.slow = 0;
-    document.body.prepend(cv); document.documentElement.classList.add('worldly');
+    document.body.prepend(cv);
     this.top = document.querySelector('.top'); this.read(); this.size();
     addEventListener('resize', () => this.size()); addEventListener('scroll', () => { const y = scrollY; this.push = Math.min(1, Math.abs(y - (this.y ?? y)) / 70); this.y = y; this.kick(); }, { passive: true });
-    addEventListener('lights', () => { this.read(); this.kick(); }); document.addEventListener('visibilitychange', () => this.kick());
+    addEventListener('lights', () => { this.tint(); this.kick(); }); document.addEventListener('visibilitychange', () => this.kick());
     addEventListener('pointermove', e => { this.p.tx = e.clientX; this.p.ty = e.clientY; this.p.tz = 1; clearTimeout(this.pt); this.pt = setTimeout(() => { this.p.tz = 0; }, 900); }, { passive: true });
     new ResizeObserver(() => this.kick()).observe(document.body);
     cv.addEventListener('webglcontextlost', () => { document.documentElement.classList.remove('worldly'); this.dead = true; });
-    this.ok = true; this.kick();
+    this.ok = true; this.draw(still ? 4 : performance.now() / 1000); document.documentElement.classList.add('worldly'); this.kick(); this.done();
   }
   read() {
-    const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k), day = document.documentElement.dataset.lights !== 'off'; this.day = day;
-    const map = { yellow: v('--yellow'), red: v('--red'), blue: v('--blue'), grey: v('--grey'), black: day ? '#14120f' : '#020302', orange: v('--orange') };
     this.s = [...document.querySelectorAll('main > section, body > .foot')].map((el, i) => {
-      const k = Object.keys(map).find(c => el.classList.contains(c)) || (el.matches('.foot') ? 'black' : ''), was = this.s?.[i];
-      const type = el.dataset.edge || (el.matches('.foot') ? 'shapes' : DEF[k] || 'cloud');
-      return { el, k, c: rgb(map[k] || v('--paper')), type, amp: +el.dataset.amp || 0, rim: RIM[type][day ? 0 : 1].map(rgb), over: was?.over, fg: k === 'red' || k === 'blue' || k === 'black' ? 'dark' : '' };
+      const k = KEYS.find(c => el.classList.contains(c)) || (el.matches('.foot') ? 'black' : 'paper'), was = this.s?.[i];
+      return { el, k, type: el.dataset.edge || (el.matches('.foot') ? 'shapes' : DEF[k] || 'cloud'), amp: +el.dataset.amp || 0, over: was?.over };
     });
     // Two neighbours in one colour need no edge between them.
-    this.s.forEach((s, i) => { const b = this.s[i - 1]; if (b && String(b.c) === String(s.c) && !s.el.dataset.edge) s.type = 'none'; });
+    this.s.forEach((s, i) => { const b = this.s[i - 1]; if (b && b.k === s.k && !s.el.dataset.edge) s.type = 'none'; }); this.tint();
+  }
+  // The colours come from the page itself, at every step of a fade, so the backdrop and the page are never out of step.
+  tint() {
+    const cs = getComputedStyle(document.documentElement), n = night(), c = {}; for (const k of [...KEYS, 'paper']) c[k] = rgb(cs.getPropertyValue('--' + k));
+    this.ink = [rgb(cs.getPropertyValue('--on-yellow')), rgb(cs.getPropertyValue('--ink'))]; this.under = null;
+    for (const s of this.s) { s.c = c[s.k]; s.rim = [0, 1].map(i => rgb(RIM[s.type][0][i]).map((v, j) => v + (rgb(RIM[s.type][1][i])[j] - v) * n)); }
   }
   paint(el, hex) { const s = this.s.find(x => x.el === el); if (s) { s.over = hex && rgb(hex); this.kick(); } }
-  size() { this.w = innerWidth; this.h = this.cv.clientHeight || innerHeight; const d = this.d = Math.min(devicePixelRatio, 2) * this.q; this.cv.width = Math.round(this.w * d); this.cv.height = Math.round(this.h * d); this.gl.viewport(0, 0, this.cv.width, this.cv.height); this.kick(); }
+  size() { this.w = innerWidth; this.h = this.cv.clientHeight || innerHeight; const d = this.d = Math.min(devicePixelRatio, 2, Math.max(1, Math.sqrt(4.4e6 / (this.w * this.h)))) * this.q; this.cv.width = Math.round(this.w * d); this.cv.height = Math.round(this.h * d); this.gl.viewport(0, 0, this.cv.width, this.cv.height); this.kick(); }
   // Powder landing at x, y (in window pixels) knocks the edge down there.
   hit(x, y, f = .05) { if (!this.edges) return; for (const e of this.edges) if (y > e.y - e.a * 1.5 && y < e.y + e.a * .4) { const c = Math.round(x / this.w * (COLS - 1)); for (let o = -2; o < 3; o++) if (this.want[c + o] !== undefined) this.want[c + o] = Math.max(.08, this.want[c + o] - f / (1 + Math.abs(o))); this.kick(); return true; } }
   kick() { if (this.run || this.dead || document.hidden || !this.gl) return; this.run = true; this.last = performance.now(); requestAnimationFrame(t => this.loop(t)); }
@@ -102,30 +112,41 @@ class World {
     if (document.hidden || this.dead) { this.run = false; return; }
     const raw = t - this.last, dt = Math.min(.05, raw / 1000); this.last = t;
     // If the device is struggling, draw fewer pixels rather than fewer frames.
-    if (raw > 26 && raw < 200) { if (++this.slow > 40 && this.q > .5) { this.q *= .78; this.slow = 0; this.size(); } } else this.slow = Math.max(0, this.slow - .25);
+    if (turning()) this.tint();
+    if (raw > 22 && raw < 200) { if (++this.slow > 40 && this.q > .5) { this.q *= .78; this.slow = 0; this.size(); } } else this.slow = Math.max(0, this.slow - .25);
     const k = (a, b, s) => a + (b - a) * (1 - Math.exp(-s * dt)), p = this.p;
     p.x = k(p.x, p.tx, 10); p.y = k(p.y, p.ty, 10); p.z = k(p.z, p.tz, 4); this.vel = k(this.vel, this.push || 0, 8); this.push = (this.push || 0) * Math.exp(-7 * dt);
     for (let i = 0; i < COLS; i++) { this.heat[i] = k(this.heat[i], this.want[i], 7); this.want[i] = Math.min(1, this.want[i] + dt * .16); }
     this.draw(still ? 4 : t / 1000);
-    if (this.moving && !still) requestAnimationFrame(x => this.loop(x)); else this.run = false;
+    if ((this.moving && !still) || turning()) requestAnimationFrame(x => this.loop(x)); else this.run = false;
   }
   draw(t) {
     const { gl, u, w, h } = this, base = Math.min(h * .2, w * .3), home = document.documentElement.dataset.page === 'index', E = []; let first = null, under = null; const bar = (this.top?.offsetHeight || 0) + 1;
     for (const s of this.s) {
-      const r = s.el.getBoundingClientRect(), a = (s.amp ? s.amp / 100 * h : home ? base : Math.min(base * .62, 104)); if (!r.height) continue;
+      const r = s.el.getBoundingClientRect(), a = (s.amp ? s.amp / 100 * h : home ? base : Math.min(base * .62, 104)); let late = 0; if (!r.height) continue;
+      // On the home page the words stand right down to the bottom of the window, so an edge comes in a little behind its scene and catches up as it climbs.
+      if (home && s.type !== 'none') { const g = Math.min(1, Math.max(0, (h - r.top) / (h * .38))); late = a * 1.45 * (1 - g * g * (3 - 2 * g)); }
       if (r.top <= bar && r.bottom > bar) under = s;
       if (r.bottom < 0) continue; if (r.top > h + a * 2) break;
       if (!first) { first = s; continue; }
-      if (E.length < MAXE) E.push({ s, y: r.top, a: s.type === 'none' ? 1 : a });
+      if (E.length < MAXE) E.push({ s, y: r.top + late, a: s.type === 'none' ? 1 : a });
     }
-    if (under && under !== this.under || under?.over !== this.uo) { this.under = under; this.uo = under.over; const c = under.over || under.c, st = document.documentElement.style, lum = c[0] * .3 + c[1] * .59 + c[2] * .11; st.setProperty('--bar-bg', `rgb(${c.map(x => Math.round(x * 255))})`); st.setProperty('--bar-fg', this.day ? lum < .45 ? '#fff' : '#14120f' : '#dfe9d6'); this.top.classList.toggle('on-red', under.k === 'red'); }
+    if (under && (under !== this.under || under.over !== this.uo)) {
+      this.under = under; this.uo = under.over; const c = under.over || under.c, st = document.documentElement.style, lum = c[0] * .3 + c[1] * .59 + c[2] * .11, css = v => `rgb(${v.map(x => Math.round(x * 255))})`;
+      st.setProperty('--bar-bg', css(c)); st.setProperty('--bar-fg', night() > .5 ? css(this.ink[1]) : lum < .45 ? '#fff' : '#14120f'); this.top.classList.toggle('on-red', under.k === 'red');
+    }
     this.edges = E; this.moving = E.some(e => e.s.type !== 'none');
     const f = (k, ...v) => gl['uniform' + v.length + 'f'](u(k), ...v);
     f('res', w, h); f('t', t % 1000); f('dpr', this.d); f('vel', this.vel); f('ptr', this.p.x, h - this.p.y, this.p.z); f('col0', ...((first?.over || first?.c) || [1, 1, 1])); gl.uniform1i(u('n'), E.length); gl.uniform1fv(u('heat'), this.heat);
     const cm = [], r1 = [], r2 = [], ed = []; E.forEach((e, i) => { cm.push(...(e.s.over || e.s.c)); r1.push(...e.s.rim[0]); r2.push(...e.s.rim[1]); ed.push(h - e.y, KIND[e.s.type], e.a, this.s.indexOf(e.s)); });
     if (E.length) { gl.uniform3fv(u('cm'), cm); gl.uniform3fv(u('r1'), r1); gl.uniform3fv(u('r2'), r2); gl.uniform4fv(u('ed'), ed); }
-    gl.drawArrays(gl.TRIANGLES, 0, 3); this.t = t;
+    // Only the strips where something moves are worked out point by point. Everything between them is one flat colour.
+    const H = this.cv.height, flat = (c, lo, hi) => { lo = Math.max(0, lo); hi = Math.min(H, hi); if (hi <= lo) return; gl.scissor(0, lo, this.cv.width, hi - lo); gl.clearColor(...c, 1); gl.clear(gl.COLOR_BUFFER_BIT); };
+    gl.enable(gl.SCISSOR_TEST); let y = H, c = first?.over || first?.c || [1, 1, 1];
+    for (const e of E) { const n = e.s.type === 'none', b = h - e.y, hi = Math.min(y, Math.ceil((n ? b : b + e.a * 2.1) * this.d)), lo = Math.min(hi, Math.floor((n ? b : b - e.a * .52) * this.d)); flat(c, hi, y); if (hi > lo && hi > 0) { gl.scissor(0, Math.max(0, lo), this.cv.width, hi - Math.max(0, lo)); gl.drawArrays(gl.TRIANGLES, 0, 3); } y = lo; c = e.s.over || e.s.c; }
+    flat(c, 0, y); this.t = t;
   }
 }
 let w; try { w = new World(); } catch (e) { console.error(e); }
+await w?.ready;
 export const world = w?.ok ? w : null;
