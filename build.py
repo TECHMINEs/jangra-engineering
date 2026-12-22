@@ -163,7 +163,7 @@ def main():
         pages['guide.html'][0]['ld'] = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': re.sub('<[^>]+>', '', q), 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub('<[^>]+>', '', a)}} for q, a in qa]}
     for p in PRODUCTS: pages[f'products/{p["id"]}.html'] = product_page(p)
     # What search and the tools need to know, in both languages.
-    index = [dict(t=m['title'].split(' | ')[0], d=m['desc'], u=n) for n, (m, _) in pages.items() if n != '404.html'] + [dict(t='Which one do I have?', d='Tell yours from its top and its label', u='find.html#which')]
+    index = [dict(t=m['title'].split(' | ')[0], d=m['desc'], u=n) for n, (m, _) in pages.items() if n != '404.html'] + [dict(t='Which one do I have?', d='Tell yours from its top and its label', u='find.html#which'), dict(t='Five minutes', d='How a small fire takes a whole room', u='guide.html#five')]
     data = dict(contact={k: CONTACT[k] for k in ('phone', 'whatsapp', 'email', 'map', 'tradeindia', 'justdial')}, products=[{k: p[k] for k in ('id', 'name', 'type', 'unit', 'sizes', 'show', 'classes', 'agent', 'gas', 'line', 'specs', 'service', 'not')} for p in PRODUCTS], index=index)
     (OUT / 'assets/js/data.js').write_text('// Made by build.py: do not edit.\nexport const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     says = sorted(set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'", ''.join(f.read_text() for f in (OUT / 'assets/js').glob('**/*.js') if 'vendor' not in str(f)))))

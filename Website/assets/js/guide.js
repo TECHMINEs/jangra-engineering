@@ -20,3 +20,4 @@ whenNear($('.read'), async () => {
   const tick = () => { p.x += (p.tx - p.x) * .16; p.y += (p.ty - p.y) * .16; draw(); run = Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) > .0006 ? requestAnimationFrame(tick) : 0; }, to = (x, y) => { p.tx = x; p.ty = y; if (!run) run = requestAnimationFrame(tick); };
   w.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); to(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); }); $$('.lab-l button').forEach(b => { const f = () => { to(+b.dataset.x, +b.dataset.y); $$('.lab-l button').forEach(x => x.classList.toggle('on', x === b)); w.scrollTo({ left: b.dataset.x * c.clientWidth - w.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }); }; b.onclick = f; b.onpointerenter = e => e.pointerType === 'mouse' && f(); }); new ResizeObserver(draw).observe(w); draw();
 });
+whenNear($('.five'), () => import('./five.js').then(m => m.five($('.five'))));
