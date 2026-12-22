@@ -1,3 +1,4 @@
+import './which.js';
 import { $, $$, T, product, nameOf, picOf, marksOf, pages, esc, DATA } from './site.js';
 const form = $('#finder'), out = $('.find-a'), q = new URLSearchParams(location.search);
 (q.get('burning') || '').split('').forEach(b => { const i = $(`input[name=b][value="${b}"]`); if (i) i.checked = true; });

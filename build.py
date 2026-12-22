@@ -163,15 +163,15 @@ def main():
         pages['guide.html'][0]['ld'] = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': re.sub('<[^>]+>', '', q), 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub('<[^>]+>', '', a)}} for q, a in qa]}
     for p in PRODUCTS: pages[f'products/{p["id"]}.html'] = product_page(p)
     # What search and the tools need to know, in both languages.
-    index = [dict(t=m['title'].split(' | ')[0], d=m['desc'], u=n) for n, (m, _) in pages.items() if n != '404.html']
-    data = dict(contact={k: CONTACT[k] for k in ('phone', 'whatsapp', 'email', 'map', 'tradeindia', 'justdial')}, products=[{k: p[k] for k in ('id', 'name', 'type', 'unit', 'sizes', 'show', 'classes', 'agent', 'gas', 'line', 'specs', 'service')} for p in PRODUCTS], index=index)
+    index = [dict(t=m['title'].split(' | ')[0], d=m['desc'], u=n) for n, (m, _) in pages.items() if n != '404.html'] + [dict(t='Which one do I have?', d='Tell yours from its top and its label', u='find.html#which')]
+    data = dict(contact={k: CONTACT[k] for k in ('phone', 'whatsapp', 'email', 'map', 'tradeindia', 'justdial')}, products=[{k: p[k] for k in ('id', 'name', 'type', 'unit', 'sizes', 'show', 'classes', 'agent', 'gas', 'line', 'specs', 'service', 'not')} for p in PRODUCTS], index=index)
     (OUT / 'assets/js/data.js').write_text('// Made by build.py: do not edit.\nexport const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     says = sorted(set(re.findall(r"\bT\('((?:[^'\\]|\\.)+)'", ''.join(f.read_text() for f in (OUT / 'assets/js').glob('**/*.js') if 'vendor' not in str(f)))))
     # Words kept in lists and looked up later: whole phrases in quotes that start with a capital.
     code = ''.join(f.read_text() for f in (OUT / 'assets/js').glob('*.js') if f.name not in ('data.js', 'hi.js', 'labels.js', 'mark.js', 'world.js', 'notice.js'))
     says += [x for x in re.findall(r"'([A-Z][A-Za-z]+(?:,? [^'\\\n]*)?[a-z.?])'", code) if x not in ('Enter', 'Escape', 'Khand', 'Hind', 'Home', 'End') and not re.search(r'[<>{}=;]|Arrow', x)]
     says = [s.replace("\\'", "'") for s in says]
-    words = says + [x for p in PRODUCTS for x in (p['name'], p['type'], p['line'], p['gas'], *sum(p['specs'], []))] + [x for i in index for x in (i['t'], i['d'])]
+    words = says + [x for p in PRODUCTS for x in (p['name'], p['type'], p['line'], p['gas'], *p['not'], *sum(p['specs'], []))] + [x for i in index for x in (i['t'], i['d'])]
     (OUT / 'assets/js/hi.js').write_text('// Made by build.py: do not edit.\nexport const HI = ' + json.dumps({w: HI[w] for w in dict.fromkeys(words) if w in HI}, ensure_ascii=False, separators=(',', ':')) + ';\n')
     for w in words:
         used.add(w)

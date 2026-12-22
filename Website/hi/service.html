@@ -15,7 +15,7 @@
 <link rel="preload" href="../assets/fonts/khand-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style><link rel="expect" href="#main" blocking="render">
 <script>try{var d=document.documentElement,t=localStorage.getItem('jangra-lights');if(t==='off')d.dataset.lights='off';d.classList.add('js');if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('film-ok');var v=sessionStorage.getItem('jangra-vt');if(v){v=v.split(',');d.dataset.vt=v[0];d.style.setProperty('--vx',v[1]+'px');d.style.setProperty('--vy',v[2]+'px');sessionStorage.removeItem('jangra-vt')}}catch(e){}</script>
-<link rel="stylesheet" href="../assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="../assets/css/site.css?v=17d6a31c"><link rel="stylesheet" href="../assets/css/service.css?v=220f84cc">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="../assets/css/site.css?v=17d6a31c"><link rel="stylesheet" href="../assets/css/service.css?v=c4ec75e9">
 
 </head>
 <body>
@@ -47,8 +47,9 @@
 <main id="main">
 
 <section class="due red on-dark" id="dates">
-<div class="due-l"><h1>अगली बार कब?</h1><p class="from-tag" hidden>यह उस टैग की जानकारी है जिसे आपने स्कैन किया।</p>
+<div class="due-l"><h1>इसकी तारीख कब है?</h1><p class="from-tag" hidden>यह उस टैग की जानकारी है जिसे आपने स्कैन किया।</p>
 <form class="due-f"><label class="field f2"><span>कौन सा प्रकार है?</span><select name="t"><option value="ps">ABC या ड्राई पाउडर, गेज वाला</option><option value="pc">ड्राई पाउडर, गैस कार्ट्रिज वाला</option><option value="w">पानी</option><option value="f">फ़ोम</option><option value="co2">CO₂</option></select></label>
+<p class="f2 due-w"><a href="find.html#which">पक्का नहीं? ऊपर का हिस्सा और लेबल देखें</a></p>
 <fieldset class="ym"><legend>कब बना</legend><select name="mm" aria-label="महीना"></select><select name="my" aria-label="साल"></select></fieldset>
 <fieldset class="ym"><legend>पिछला रिफिल</legend><select name="rm" aria-label="महीना"></select><select name="ry" aria-label="साल"></select></fieldset>
 <label class="field f2"><span>कहाँ टँगा है?</span><input type="text" name="n" maxlength="40" placeholder="रसोई का दरवाज़ा"></label>

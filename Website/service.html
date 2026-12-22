@@ -15,7 +15,7 @@
 <link rel="preload" href="assets/fonts/khand-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style><link rel="expect" href="#main" blocking="render">
 <script>try{var d=document.documentElement,t=localStorage.getItem('jangra-lights');if(t==='off')d.dataset.lights='off';d.classList.add('js');if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('film-ok');var v=sessionStorage.getItem('jangra-vt');if(v){v=v.split(',');d.dataset.vt=v[0];d.style.setProperty('--vx',v[1]+'px');d.style.setProperty('--vy',v[2]+'px');sessionStorage.removeItem('jangra-vt')}}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="assets/css/site.css?v=17d6a31c"><link rel="stylesheet" href="assets/css/service.css?v=220f84cc">
+<link rel="stylesheet" href="assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="assets/css/site.css?v=17d6a31c"><link rel="stylesheet" href="assets/css/service.css?v=c4ec75e9">
 
 </head>
 <body>
@@ -49,6 +49,7 @@
 <section class="due red on-dark" id="dates">
 <div class="due-l"><h1>When is it due?</h1><p class="from-tag" hidden>This comes from the tag you scanned.</p>
 <form class="due-f"><label class="field f2"><span>What type is it?</span><select name="t"><option value="ps">ABC or dry powder, with a gauge</option><option value="pc">Dry powder, with a gas cartridge</option><option value="w">Water</option><option value="f">Foam</option><option value="co2">CO₂</option></select></label>
+<p class="f2 due-w"><a href="find.html#which">Not sure? Look at the top and the label</a></p>
 <fieldset class="ym"><legend>Made in</legend><select name="mm" aria-label="Month"></select><select name="my" aria-label="Year"></select></fieldset>
 <fieldset class="ym"><legend>Last refilled</legend><select name="rm" aria-label="Month"></select><select name="ry" aria-label="Year"></select></fieldset>
 <label class="field f2"><span>Where does it hang?</span><input type="text" name="n" maxlength="40" placeholder="Kitchen door"></label>

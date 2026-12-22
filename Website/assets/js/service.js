@@ -19,6 +19,7 @@ tag.addEventListener('pointerdown', e => { grab = e.clientX; swing(0); }); addEv
 /* Everything a tag needs travels in its own web address, so scanning it works on any phone and nothing is stored anywhere. */
 const link = e => `${location.origin}${location.pathname}#x=${e.t}.${e.my}-${e.mm + 1}.${e.ry ? `${e.ry}-${e.rm + 1}` : 0}.${encodeURIComponent(e.n)}`;
 function scanned() {
+  const from = new URLSearchParams(location.search).get('t'); if (RULE[from]) form.t.value = from;
   const x = /^#x=(\w+)\.(\d{4})-(\d{1,2})\.(?:(\d{4})-(\d{1,2})|0)\.(.*)$/.exec(location.hash); if (!x || !RULE[x[1]]) return; const y = (sel, v) => { if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('beforeend', opt(+v, +v)); sel.value = v; };
   form.t.value = x[1]; y(form.my, x[2]); form.mm.value = Math.min(11, x[3] - 1); if (x[4]) { y(form.ry, x[4]); form.rm.value = Math.min(11, x[5] - 1); } else form.ry.value = ''; try { form.n.value = decodeURIComponent(x[6]).slice(0, 40); } catch { form.n.value = ''; }
   $('.due').classList.add('scanned'); $('.from-tag').hidden = false; scrollTo(0, 0); draw();

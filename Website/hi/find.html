@@ -15,7 +15,7 @@
 <link rel="preload" href="../assets/fonts/khand-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style><link rel="expect" href="#main" blocking="render">
 <script>try{var d=document.documentElement,t=localStorage.getItem('jangra-lights');if(t==='off')d.dataset.lights='off';d.classList.add('js');if(window.WebGL2RenderingContext&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.classList.add('film-ok');var v=sessionStorage.getItem('jangra-vt');if(v){v=v.split(',');d.dataset.vt=v[0];d.style.setProperty('--vx',v[1]+'px');d.style.setProperty('--vy',v[2]+'px');sessionStorage.removeItem('jangra-vt')}}catch(e){}</script>
-<link rel="stylesheet" href="../assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="../assets/css/site.css?v=17d6a31c"><link rel="stylesheet" href="../assets/css/find.css?v=6cc65a46">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=69aa1b0f"><link rel="stylesheet" href="../assets/css/site.css?v=17d6a31c"><link rel="stylesheet" href="../assets/css/find.css?v=ab49e1e5">
 
 </head>
 <body>
@@ -60,6 +60,14 @@
 <fieldset><legend><b>3</b> इसे कौन उठाएगा?</legend><div class="pick"><label><input type="radio" name="w" value="any" checked><span>पास का कोई भी</span></label><label><input type="radio" name="w" value="light"><span>जिसे हल्का चाहिए</span></label><label><input type="radio" name="w" value="trained"><span>सीखे हुए कर्मचारी</span></label></div></fieldset>
 </form></div>
 <div class="find-a" aria-live="polite"></div>
+</section>
+<section class="which blue on-dark" id="which" data-edge="shapes">
+<div class="head-row"><h2>मेरे पास कौन सा है?</h2><p class="lead">उसके सामने खड़े होकर दो चीज़ें देखें। जो मेल नहीं खाते, वे गिर जाएँगे।</p></div>
+<div class="wh-stage"><ol class="wh-row"></ol></div>
+<div class="wh-b"><form><fieldset><legend>ऊपर क्या लगा है?</legend><div class="pick"><label><input type="radio" name="wt" value="gauge"><span>गोल गेज</span></label><label><input type="radio" name="wt" value="knob"><span>ठोकने वाला नॉब</span></label><label><input type="radio" name="wt" value="wheels"><span>पहियों पर खड़ा है</span></label></div></fieldset>
+<fieldset class="wh-2"><legend>लेबल पर कौन से अक्षर हैं?</legend><div class="pick"></div></fieldset></form>
+<div class="wh-out" aria-live="polite"></div></div>
+<p class="wh-note">यह हमारे बनाए अग्निशामकों के लिए है। किसी और कंपनी का हो तो उसी के लेबल पर भरोसा करें।</p>
 </section>
 <section class="never"><div class="head-row"><h2>कभी नहीं, बिल्कुल नहीं</h2><p class="lead">चार गलतियाँ जो छोटी आग को बड़ा बना देती हैं।</p></div>
 <ul class="nevers"><li><b>जलते तेल पर पानी</b><span>पानी नीचे जाकर उबलता है और जलता तेल पूरे कमरे में फेंक देता है।</span></li><li><b>चालू बिजली पर पानी या फ़ोम</b><span>दोनों करंट को आपके हाथों तक ले आते हैं।</span></li><li><b>गरम तेल में सीधी धार</b><span>ज़ोर से तेल छिटकता है। कड़ाही ढकें और गैस बंद करें।</span></li><li><b>दूसरी कोशिश के लिए रुकना</b><span>एक अग्निशामक से न बुझे तो निकलें और दरवाज़ा बंद करें।</span></li></ul></section>
