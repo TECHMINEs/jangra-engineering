@@ -11,7 +11,7 @@ const CARDS = [
   ['gasfire', 0, 'Gas is burning at a cylinder and you cannot reach the valve.', 'Put out the flame and the gas keeps leaking, ready to explode. Clear everyone out.'],
   ['spent', 0, 'Your extinguisher is empty and it is still burning.', 'You had one good try. Shut the door on it and go.']];
 
-export function decide(el) {
+function decide(el) {
   const deck = $('.dk', el), say = $('.dk-say', el), dots = $('.dk-dots', el), [no, yes, next] = $$('.dk-b .btn', el);
   let order = CARDS.map((_, i) => i), at = 0, done = false, right = 0, drag = null, cards = [];
   const top = () => cards[at], place = () => cards.forEach((c, i) => { const d = i - at; c.style.setProperty('--n', Math.min(Math.max(d, 0), 3)); c.classList.toggle('deep', d > 3); c.style.zIndex = 20 - d; c.inert = d !== 0; if (d >= 0) c.style.transform = ''; });
@@ -39,3 +39,4 @@ export function decide(el) {
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop); deal();
   if (!still) new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); deck.classList.add('dealt', 'nudge'); }, { threshold: .5 }).observe(deck); else deck.classList.add('dealt');
 }
+decide($('.dks'));
