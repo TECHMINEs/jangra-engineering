@@ -93,7 +93,7 @@ export async function film() {
   /* Hands on the page */
   const spot = e => [e.clientX, stage.h - e.clientY], onIt = (a, b) => { const c = [st.x + W / 2, st.y + stage.h / 2], hw = x.width * st.s * .55; return Math.abs(a - c[0]) < hw && b > c[1] - st.ay * st.s && b < c[1] + (x.height - st.ay) * st.s; };
   const onFire = (a, b) => a > zone[0] - 30 && a < zone[1] + 30 && b > fl - 30 && b < fl + fh * 1.3;
-  addEventListener('pointermove', e => { const [a, b] = spot(e); st.px = a / W - .5; st.py = b / stage.h - .5; if (st.held) { st.vy = (e.clientX - st.hx) * .009; st.ry += st.vy; st.hx = e.clientX; } if (!s.auto && !s.slide && !s.pin) { aimTo.x = a; aimTo.y = b; } stage.kick(); }, { passive: true });
+  addEventListener('pointermove', e => { const [a, b] = spot(e); st.px = a / W - .5; st.py = b / stage.h - .5; if (st.held) { st.vy = (e.clientX - st.hx) * .009; st.ry += st.vy; st.hx = e.clientX; } if (!s.auto && !s.slide && !s.pin) { if (inHero() && !s.down && (b > stage.h * .55 || a > st.x + W / 2 - x.width * st.s * .4)) steer(middle()); else { aimTo.x = a; aimTo.y = b; } } stage.kick(); }, { passive: true });
   $('main').addEventListener('pointerdown', e => {
     if (e.button || e.target.closest('a,button,input,label,select')) return; const [a, b] = spot(e), h = inHero() && hero.contains(e.target); if (!h && e.target.closest('h1,h2,h3,p,li,ol,.stand')) return;
     if (e.target.closest('.apart')) { st.held = true; st.hx = e.clientX; stage.kick(); return; }
