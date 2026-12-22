@@ -55,6 +55,7 @@ addEventListener('pointermove', e => { if (!lit() && e.pointerType === 'mouse') 
 let ac, hiss, hissGain;
 const audio = () => { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
 export const sound = {
+  get awake() { return !!ac; }, // Starting the sound engine takes a moment, so scrolling alone never does it.
   on: store.get('sound', true),
   toggle() { this.on = !this.on; store.set('sound', this.on); if (!this.on) this.spray(false); return this.on; },
   click(f = 1800, d = .03, v = .12) { if (!this.on || navigator.userActivation?.hasBeenActive === false) return; try { const a = audio(), o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(f, a.currentTime); o.frequency.exponentialRampToValueAtTime(f / 6, a.currentTime + d); g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + d * 1.4); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + d * 1.5); } catch { } },

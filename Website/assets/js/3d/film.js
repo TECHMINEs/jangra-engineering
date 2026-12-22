@@ -96,7 +96,7 @@ export async function film() {
   const night = (y, now) => { // The lights flicker, then go.
     const dark = y > at.try[0] + H * .06; st.gone = y > at.try[1] + H * .5; if (dark === out) return; out = dark; clearTimeout(st.fk);
     const put = v => { st.off = v; world?.paint(S.try, v ? (stage.day ? '#0b0a09' : '#020302') : null); if (!v && stage.day) world?.paint(S.try, '#ffde00'); S.try.classList.toggle('out', v); stage.kick(); };
-    if (now || !dark || y > at.try[0] + H * .5) return put(dark); sound.click(240, .09, .1); const f = [[60, true], [90, false], [150, true], [230, false], [70, true]]; let i = 0; const go = () => { put(f[i][1]); if (++i < f.length) st.fk = setTimeout(go, f[i][0]); }; go();
+    if (now || !dark || y > at.try[0] + H * .5) return put(dark); if (sound.awake) sound.click(240, .09, .1); const f = [[60, true], [90, false], [150, true], [230, false], [70, true]]; let i = 0; const go = () => { put(f[i][1]); if (++i < f.length) st.fk = setTimeout(go, f[i][0]); }; go();
   };
   const page = y => {
     for (const k of ['burn-a', 'burn-b', 'burn-c', 'burn-e', 'apart', 'range']) { const [a, b] = at[k]; if (y > a - H * 1.1 && y < b + H * 1.1) S[k].style.setProperty('--p', k === 'apart' ? clamp((y - a) / ((b - a) * .2)).toFixed(3) : clamp((y - a + H) / (b - a + 2 * H)).toFixed(3)); }
@@ -165,5 +165,6 @@ export async function film() {
   set('pin'); btn.hidden = false; stage.frame(.016, 0); stage.kick(); requestAnimationFrame(() => document.documentElement.classList.add('filming'));
   // Build the others while nobody is waiting for them.
   const later = [['water-stored-pressure', 9], ['mechanical-foam', 9], ['dry-powder-cartridge', 10]], idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 300);
-  const more = () => { const n = later.shift(); if (!n) return; const m = get(...n); m.root.visible = true; stage.renderer.compileAsync(m.root, camera, scene).catch(() => { }).finally(() => { if (m !== x) m.root.visible = false; idle(more); }); }; idle(more);
+  const ready = o => stage.renderer.compileAsync(o, camera, scene).catch(() => { }).then(() => o.traverse(q => { for (const k of ['map', 'alphaMap', 'roughnessMap', 'normalMap']) { const t = q.material?.[k]; if (t?.image) stage.renderer.initTexture(t); } }));
+  const more = () => { const n = later.shift(); if (!n) { const o = floor3.g, was = o.visible; o.visible = true; ready(o).finally(() => { o.visible = was; stage.kick(); }); return; } const m = get(...n); m.root.visible = true; ready(m.root).finally(() => { if (m !== x) m.root.visible = false; idle(more); }); }; idle(more);
 }
