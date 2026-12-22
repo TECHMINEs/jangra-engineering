@@ -126,6 +126,9 @@ def hindi(doc, page):
 
 def render(meta, body, path, lang='en'):
     depth = path.count('/') + (lang == 'hi'); root = '../' * depth; site = '../' * path.count('/')
+    # A bad address can be any number of folders deep, so this one page names everything from the top of the site.
+    lost = path == '404.html'; top = re.sub(r'^https?://[^/]+', '', URL)
+    if lost: root = top; site = top + ('hi/' if lang == 'hi' else '')
     base = (SRC / 'base.html').read_text()
     here = path.split('/')[0].replace('products', 'products.html') if '/' in path else path
     nav = ''.join(f'<a href="{{{{root}}}}{h}"{" aria-current=page" if h == here else ""}>{t}</a>' for h, t in NAV)
@@ -147,11 +150,12 @@ def render(meta, body, path, lang='en'):
     doc = re.sub(r'\{\{pic:([\w-]+?)(?::(\d+))?(:big)?\}\}', lambda m: picture(BY[m[1]], m[2] and int(m[2]), small=not m[3]), doc)
     if lang == 'hi': doc = hindi(doc, path)
     if not HINDI: doc = re.sub(r'<a class="lang".*?</a>|<link rel="alternate" hreflang="en".*?hreflang="hi"[^>]*>', '', doc)
-    doc = doc.replace('{{switch}}', (site + 'hi/' if lang == 'en' else '../' * depth) + ('' if path == 'index.html' else path))
+    doc = doc.replace('{{switch}}', (site + 'hi/' if lang == 'en' else top if lost else '../' * depth) + ('' if path == 'index.html' else path))
     # Pictures, scripts and styles live once, at the top; links to pages stay in the same language.
     doc = re.sub(r'\{\{root\}\}(?=assets/)|\{\{assets\}\}', root, doc).replace('{{root}}', site)
     # Neither typeface has the small 2 in CO₂, so visible text gets a real subscript.
     head, rest = doc.split('</head>', 1)
+    if lost: head = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', head) + '<meta name="robots" content="noindex">'
     rest = ''.join(x if re.match(r'<(script|option|svg)', x) else re.sub(r'>[^<]*₂[^<]*<', lambda m: m[0].replace('₂', '<sub class="two">2</sub>'), x) for x in re.split(r'(<script.*?</script>|<option.*?</option>|<svg.*?</svg>)', rest, flags=re.S))
     doc = head + '</head>' + rest
     if left := re.search(r'\{\{[^}]+\}\}', doc): raise SystemExit(f'{path}: {left[0]} was not filled in')
@@ -211,8 +215,9 @@ def main():
             if not t.exists(): bad.append(f'{f.relative_to(OUT)}: {ref}')
             elif frag and t.suffix == '.html' and frag not in ids.get(t.resolve(), ()): bad.append(f'{f.relative_to(OUT)}: no #{frag}')
     # The worker that keeps the site readable without a connection. A new build gets a new name.
+    keep = sorted([n for n in pages if n not in ('404.html', 'index.html')] + [str(f.relative_to(OUT)) for f in [f for g in ('css/*.css', 'js/*.js', 'images/brand/*.svg', 'images/products/*-s.webp', 'fonts/*-latin.woff2') for f in OUT.glob('assets/' + g)]])
     sums = hashlib.md5(b''.join(f.read_bytes() for f in sorted(OUT.rglob('*')) if f.is_file() and f.suffix in ('.html', '.js', '.css') and f.name != 'sw.js')).hexdigest()[:10]
-    (OUT / 'sw.js').write_text((SRC / 'sw.js').read_text().replace('BUILD', sums))
+    (OUT / 'sw.js').write_text((SRC / 'sw.js').read_text().replace('BUILD', sums).replace("'FILES'", json.dumps(keep)))
     print(f'{len(made)} pages made'); [print('  broken:', b) for b in sorted(set(bad))[:20]]
     if missing:
         print(f'{len(missing)} phrases have no Hindi yet')
