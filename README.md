@@ -14,7 +14,7 @@ Live: https://techmines.github.io/jangra-engineering/
 - **Servicing**: refill, pressure test and retirement dates, a calendar file, a list kept on the visitor's own device, and printed tags with a code: scan one and that extinguisher's dates open.
 - **Wall notice**: fill in the place, the address and the meeting point, and print a one-page fire notice in English, Hindi or both.
 - **Fire guide**: the fire triangle, a living room fire to drag through minute by minute, what works on what, the label under a magnifying glass, and common questions.
-- **Contact**: an enquiry list that turns into a ready message.
+- **Contact**: tap extinguishers on a shelf and they drop on to a pallet, while the list turns into a ready message.
 
 It is a static site with no trackers, no cookies and no server. Nothing a visitor types leaves their device.
 

@@ -5,10 +5,11 @@ field: yellow
 js: contact.js
 css: contact.css
 -->
-<section class="ask-p yellow"><div class="ask-l"><h1>Ask for a price</h1><p class="lead">Put your list together here. We turn it into a message you can send.</p>
+<section class="ask-p yellow"><div class="ask-l"><h1>Ask for a price</h1><p class="lead">Tap what you need. It goes on the pallet and into a message you can send.</p>
+<div class="shelf" role="group" aria-label="Add something"></div><div class="sizes"></div>
+<div class="pal empty" aria-hidden="true"><p class="pal-n"></p><div class="pal-i"></div><svg viewBox="0 0 600 44" preserveAspectRatio="none"><path d="M0 0H600V14H0zM0 14H46V44H0zM277 14H323V44H277zM554 14H600V44H554zM0 34H600V44H0z"/></svg></div>
 <ul class="items"></ul>
-<div class="addrow"><label class="field"><span>Add something</span><select class="add-s"></select></label></div>
-<form class="who"><fieldset class="pick f2"><legend>What do you need?</legend><label><input type="radio" name="k" value="buy" checked><span>New extinguishers</span></label><label><input type="radio" name="k" value="service"><span>Refill or service</span></label><label><input type="radio" name="k" value="supply"><span>Supply for resale</span></label></fieldset>
+<form class="who"><fieldset class="pick f2"><legend>What do you need?</legend><label><input type="radio" name="k" value="buy" checked><span>New extinguishers</span></label><label><input type="radio" name="k" value="service"><span>Refill or service</span></label><label><input type="radio" name="k" value="supply"><span>Supply for resale</span></label></fieldset><p class="few f2" hidden>Orders for resale start at 5 pieces.</p>
 <label class="field"><span>Your name</span><input type="text" name="n" autocomplete="name" maxlength="80"></label><label class="field"><span>Where is it for?</span><input type="text" name="w" maxlength="120" placeholder="Office in Karol Bagh"></label><label class="field f2"><span>Anything else</span><textarea name="m" maxlength="800"></textarea></label></form></div>
 <div class="paper-w"><div class="paper"><div class="paper-h">{{logo}}<p translate="no">Jangra Engineering Works<br>{{address}}</p></div><pre class="msg" aria-live="polite"></pre></div>
 <div class="btns send"></div><p class="send-n"></p></div></section>

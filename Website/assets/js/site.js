@@ -24,7 +24,7 @@ export const list = {
   all: () => store.get('list', {}),
   count: () => Object.values(list.all()).reduce((a, b) => a + b, 0),
   set(id, size, n) { const l = list.all(), k = `${id}:${size}`; n > 0 ? l[k] = Math.min(9999, n) : delete l[k]; store.set('list', l); list.show(); },
-  add(id, size, n = 1) { list.set(id, size, (list.all()[`${id}:${size}`] || 0) + n); const b = $('.list-b'); b?.classList.remove('bump'); void b?.offsetWidth; b?.classList.add('bump'); toast(T('Added to your enquiry')); },
+  add(id, size, n = 1) { list.set(id, size, (list.all()[`${id}:${size}`] || 0) + n); const b = $('.list-b'); b?.classList.remove('bump'); void b?.offsetWidth; b?.classList.add('bump'); if (!$('.pal')) toast(T('Added to your enquiry')); },
   show() { const n = list.count(); $$('[data-count]').forEach(e => { e.textContent = n; }); $('.list-b')?.classList.toggle('has', n > 0); dispatchEvent(new CustomEvent('list')); },
 };
 list.show(); addEventListener('storage', () => list.show());
