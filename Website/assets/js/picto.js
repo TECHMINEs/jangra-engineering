@@ -44,7 +44,14 @@ const PIC = {
   eye: `${floor}${hung(214, 160)}${man(76, 'M0-92L18-60')}${mv('translateY(-104px)', 'none', sheet(184, 8, .92), .6, .2)}${draw('M100 54H168', 'p-dots', .5, .9)}`,
   wait: `${floor}<path class="ik" d="M186 40h96v134h-96z"/>${mv('none', 'translateX(-32px)', '<path class="gy" d="M194 50h39v124h-39z"/>', .9, .9)}${mv('none', 'translateX(32px)', '<path class="gy" d="M235 50h39v124h-39z"/>', .9, .9)}<path class="yl" d="M224 30l10-16 10 16z"/>${sheet(116, 34, .72)}${man(92, 'M0-92L16-56')}${man(42, 'M0-92L16-56')}`,
   date: `<g transform="translate(92 8)">${sheet(0, 0, 1.95)}</g>${draw('M118 152q12-16 20 0t20 0 20 0', 'p-pen', 1.3, .3)}${mv('translate(6px,24px)', 'translate(66px,24px)', '<path class="yl" d="M118 106l44-64 18 12-44 64-22 10z"/><path class="ik" d="M118 106l-4 22 22-10z"/>', 1.3, .3)}`,
+  bin: `${floor}<path class="ik" d="M226 40h64v134h-64z"/><path class="yl" d="M235 49h46v125h-46z"/>${flame(76, 134, .78, 'p-die p-late')}<path class="ik" d="M48 126H104L97 174H55z"/>${can(146)}${man(182, 'M0-92L-34-72')}<path class="p-fan" d="M138 102L70 118 84 142 140 110z"/>`,
+  lid: `${flame(170, 146, .82, 'p-die')}${pan(170)}${mv('translate(-96px,-40px)', 'none', '<path class="ik" d="M106 146q0-28 64-28t64 28zM161 106h18v14h-18z"/>', .8, .3)}`,
+  tall: `${floor}${flame(196, 174, 1.42)}${flame(248, 174, 1.15)}${mv('none', 'translateX(-110px)', man(82, 'M0-92L-30-70'), 1.4, .4)}`,
+  desk: `${floor}<path class="ik" d="M166 88H292V101H166zM174 100h11v74h-11zM272 100h11v74h-11z"/>${flame(230, 174, .5, 'p-die p-late')}${can(96)}${man(58, 'M0-92L44-76')}<path class="p-fan" d="M106 98L214 150 206 174 104 106z"/>`,
+  gasfire: `${floor}<path class="gy" d="M176 174V104q0-26 42-26t42 26v70z"/><path class="ik" d="M206 58h24v22h-24zM194 62h48v9h-48z"/>${flame(218, 60, .5)}${mv('none', 'translateX(-120px)', man(88, 'M0-92L-32-74'), 1.5, .4)}`,
+  spent: `${floor}${flame(238, 174, .95)}${can(110)}${mv('none', 'translateX(-130px)', man(72, 'M0-92L30-72'), 1.5, .6)}<g class="fo"><circle cx="134" cy="126" r="4"/><circle cx="142" cy="142" r="4"/><circle cx="138" cy="160" r="4"/></g>`,
 };
+export const pic = k => `<svg class="pic" viewBox="0 0 300 190" aria-hidden="true">${PIC[k]}</svg>`;
 export function pictures(list, keys, hold = 2900) {
   const li = $$('li', list); li.forEach((l, i) => l.insertAdjacentHTML('afterbegin', `<svg class="pic" viewBox="0 0 300 190" aria-hidden="true">${PIC[keys[i]]}</svg>`)); list.classList.add('has-pics');
   if (still) { li.forEach(l => l.classList.add('run')); return; }

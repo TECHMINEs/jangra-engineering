@@ -12,6 +12,18 @@ These are left off the site until the firm confirms them. Fill them in `src/cont
 6. **Real photographs** of the works and the people, if they would like them shown.
 7. The firm's agreement to the wording on the About page.
 
+## Please check with the firm
+
+- **Reach and running time** for each size (product pages and data sheets). Where the listing gave none, the figures are typical ones for that size.
+- **Planner counts** follow IS 2190: one extinguisher for every 300 m² of light risk or 100 m² of high risk, two on each floor at least, and a longest walk of 20 m (15 m for high risk).
+- **Service dates** follow IS 2190: refill, pressure test and retirement by type.
+- **Smallest order of 5 pieces** is shown to anyone asking to buy for resale.
+- **Fire advice** on the guide and practise pages is general. A fire officer should read it once before it is promoted.
+
+## What can be printed
+
+Each product page has a one-page data sheet. The planner, the wall notice, the service tags and the enquiry also print on clean A4, or save as PDF from the print window.
+
 ## Where the present facts come from
 
 Address, GSTIN, founding year, sizes, minimum order and delivery time come from the firm's public TradeIndia listing. Product details come from that listing and from the printed labels in its photographs.
