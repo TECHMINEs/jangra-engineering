@@ -149,13 +149,13 @@ export async function film() {
     let from, dx, dy;
     if (s.w > .002) {
       if (x.aim) {
-        const p = new THREE.Vector3(-x.R - 1.35, x.H * .74, 1.1), [ax, ay] = toScreen(p); let an = Math.atan2(hand.y - ay, hand.x - ax); if (an < 0) an += TAU; an = clamp(an, Math.PI * .52, Math.PI * 1.46);
+        const p = new THREE.Vector3(-x.R - 1.35, x.H * .74, 1.1), [ax, ay] = toScreen(p); const [ux, uy] = fx.reach(agent(), hand.x - ax, hand.y - ay); let an = Math.atan2(uy, ux); if (an < 0) an += TAU; an = clamp(an, Math.PI * .52, Math.PI * (slim && inHero() ? 1.2 : 1.46));
         if (!x.home) x.home = p.clone(); x.aim(p, new THREE.Vector3(Math.cos(an), Math.sin(an), .12).applyQuaternion(q4.copy(rig.quaternion).invert()), s.w); x.rested = false; const mz = x.muzzle(); from = toScreen(mz.at); const to = toScreen(mz.at.clone().add(mz.dir)), l = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; dx = (to[0] - from[0]) / l; dy = (to[1] - from[1]) / l;
       } else { from = toScreen(x.muzzle().at); const l = Math.hypot(hand.x - from[0], hand.y - from[1]) || 1; dx = (hand.x - from[0]) / l; dy = (hand.y - from[1]) / l; }
     } else if (x.settle && !x.rested) { x.settle(); x.rested = true; }
     if (s.fall) { const p = get(ABC, 5).parts.pin, z = s.fall; z.t += dt; p.position.set(.2 + z.t * 1.6, .84 + z.t * 1.4 - z.t * z.t * 9, .02 + z.t * 3); p.rotation.set(z.t * 7, z.t * 4, 0); if (z.t > 1.3) { p.visible = false; s.fall = null; } }
 
-    if (s.spray && s.w > .6 && from) fx.jet(agent(), dt, from[0], from[1], dx, dy, .55 + .45 * s.charge);
+    if (s.spray && s.w > .6 && from) { const k = 1240 * clamp(W / 1200, .55, 1.25), fade = .55 + .45 * Math.min(1, s.charge * 5); if (inHero()) { const [ux, uy] = fx.reach(agent(), hand.x - from[0], hand.y - from[1]), l = Math.hypot(ux, uy) || 1; dx = ux / l; dy = uy / l; fx.power = .75; fx.jet(agent(), dt, from[0], from[1], dx, dy, Math.max(.5, l / k) * fade); } else fx.jet(agent(), dt, from[0], from[1], dx, dy, fade); }
     fx.step(dt, heroOn && heroR.bottom > stage.h * .6 ? fl : -200, (px, py) => world?.hit(px, stage.h - py, dt * 1.6)); const live = fx.live;
 
     const tx = lerp(A.x, B.x, f), ty = lerp(A.y, B.y, f), rest = Math.abs(tx - st.x) + Math.abs(ty - st.y) < .3 && Math.abs(sw - st.ls) < .001 && Math.abs(st.mx - st.px) + Math.abs(st.my - st.py) < .002 && Math.abs(lerp(a.yaw, b.yaw, f) - st.yaw) + Math.abs(st.ry) + Math.abs(lerp(a.pr, b.pr, f) - st.pr) < .002 && Math.abs(lerp(a.ex, b.ex, f) - st.ex) + Math.abs(lerp(a.xr, b.xr, f) - st.xr) < .003; st.first = false;

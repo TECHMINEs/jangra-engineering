@@ -75,3 +75,6 @@ html:not(.film-ok) .apart-steps:not([hidden]){gap:18px}html:not(.film-ok) .apart
 .quick .pin{grid-template-columns:1fr;align-items:start}.quick-n{font-size:6.6rem}.quick-l{gap:14px}.quick .pick span{min-height:42px;font-size:1.1rem;padding-inline:12px}.s-slab{left:0;right:0;width:auto;top:auto;bottom:2vh;height:max(36vh,calc(100svh - 560px))}
 .dates .pin{align-items:end;padding-bottom:16px;z-index:3;padding-inline:14px}.dates-in{width:auto;background:var(--card);border-radius:8px;padding:20px 20px 18px}.dates h2{font-size:2.3rem}.cal{margin-top:14px}.cal b{font-size:1.5rem}.cal .on b{font-size:2.6rem}.cal li{padding:8px 0 2px;border-width:3px}.cal span{font-size:1.02rem}.dates .btns{margin-top:12px}.s-gauge{left:4vw;right:4vw;width:auto;top:calc(var(--bar) + 1vh);bottom:56vh}
 .works .mega{font-size:min(16.6vw,17vh)}.works .btns{margin-top:16px;gap:10px}.works .btn{min-height:48px;font-size:1.15rem;padding-inline:1em}.works-in{width:auto;max-width:34em}.works .pin{padding-top:calc(var(--bar) + 6.5vh);justify-content:flex-start;gap:22px;padding-bottom:4vh}.s-works{right:12vw;width:60vw;bottom:4vh;height:min(44vh,110vw)}}
+
+/* A phone held sideways */
+@media(max-height:500px) and (orientation:landscape){.film-ok .pin{min-height:0}}

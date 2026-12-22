@@ -39,6 +39,8 @@ export class FX {
   day(t, fire, powder = fire) { this.fire.uniforms.t.value = t; this.fire.uniforms.day.value = fire ? 1 : 0; this.powder.uniforms.day.value = powder ? 1 : 0; }
   puff(k, x, y, vx, vy, s, g, l) { const p = this.P[this.next++ % MAX]; Object.assign(p, { x, y, vx, vy, k, s: k ? s * .7 : s, g: k ? g * (k > 1 ? .22 : .1) : g }); p.l = p.L = l; }
   jet(kind, dt, x, y, dx, dy, level = 1) { const k = clamp(this.stage.w / 1200, .55, 1.25); this.owed += dt * 190; while (this.owed > 1) { this.owed--; const j = (Math.random() - .5) * .17, sp = (1050 + Math.random() * 380) * k * level, z = Math.random() * 16; this.puff(kind, x + dx * z, y + dy * z, (dx - dy * j) * sp, (dy + dx * j) * sp, (9 + Math.random() * 7) * k, (95 + Math.random() * 120) * k, 1 + Math.random() * .9); } }
+  // The speed a jet must leave with to land dx, dy away, allowing for drag and for how it falls.
+  reach(kind, dx, dy) { const c = kind ? 1.3 : 2.5, G = kind ? -620 : 24, T = clamp(Math.hypot(dx, dy) / 1250, .17, kind ? .75 : .7), e = c / (1 - Math.exp(-c * T)); return [dx * e, (dy - G * T / c) * e + G / c]; }
   step(dt, ground, touch) {
     const { P, zone, want, pos, dat } = this; this.live = false;
     for (let n = 0; n < MAX; n++) {

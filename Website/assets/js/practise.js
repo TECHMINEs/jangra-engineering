@@ -69,7 +69,7 @@ function wrong() { // What the wrong one does
 }
 function finish() {
   mode = 'end'; tell('', ''); button(''); s.wantX = 1; fx.lit = false; room.innerHTML = ''; const good = results.filter(r => r.r === 'good').length, best = Math.max(score, store.get('best', 0)); store.set('best', best); game.className = 'game yellow'; world?.read(); world?.kick();
-  end.innerHTML = `<h2>${esc(good === 6 ? T('All six. Well done') : good > 3 ? T('Good. Go again?') : T('Worth another go'))}</h2><p class="lead">${score} ${esc(T('points'))}. ${esc(T('Your best so far:'))} ${best}.</p><ul>${results.map(r => `<li class="${r.r}"><i></i>${esc(T(r.t))}</li>`).join('')}</ul><div class="btns" style="margin-top:0"><button class="btn red-b g-again">${esc(T('Go again'))}</button><a class="btn line-b" href="${pages}find.html">${esc(T('Find the right extinguisher'))}</a></div>`; end.hidden = false; $('.g-again').onclick = start; paper(); kick();
+  end.innerHTML = `<h2>${esc(good === 6 ? T('All six. Well done') : good > 3 ? T('Good. Go again?') : T('Worth another go'))}</h2><p class="lead">${score} ${esc(T('points'))}. ${esc(T('Your best so far:'))} ${best}.</p><ul>${results.map(r => `<li class="${r.r}"><i></i>${esc(T(r.t))}</li>`).join('')}</ul><form class="g-card"><label class="field"><span>${esc(T('Your name, for the card'))}</span><input type="text" name="n" maxlength="40" autocomplete="name"></label><button class="btn">${esc(T('Save my card'))}</button></form><div class="btns" style="margin-top:0"><button class="btn red-b g-again">${esc(T('Go again'))}</button><a class="btn line-b" href="${pages}find.html">${esc(T('Find the right extinguisher'))}</a></div>`; end.hidden = false; $('.g-again').onclick = start; $('.g-card').onsubmit = async e => { e.preventDefault(); const n = e.target.n.value.trim(); (await import('./card.js')).keep({ name: n, results, score }); }; paper(); kick();
 }
 function start() { at = -1; score = 0; results = []; $('.g-intro').hidden = true; end.hidden = true; $('.g-dots').innerHTML = FIRES.map(() => '<li></li>').join(''); next(); }
 const pull = () => { s.pin = false; s.fall = { t: 0 }; sound.click(2600, .05); mode = 'spray'; tell(T('Aim at the base'), T('Hold to spray, and sweep from side to side.')); button(T('Hold to spray')); aimTo.x = s.zone[1]; aimTo.y = fx.floor; kick(); };
@@ -88,19 +88,17 @@ const release = () => { if (!s.spray) return; s.spray = false; sound.spray(false
     s.grow = damp(s.grow ?? .5, intro ? .62 : R.big ? 1.6 + grow * .5 : grow + .2, 5, dt); fx.place(s.zone[0], s.zone[1], fx.floor, H * (slim ? .2 : .3) * s.grow);
     let sum = 0; for (let c = 0; c < COLS; c++) { fx.heat[c] = damp(fx.heat[c], fx.want[c], fx.want[c] > fx.heat[c] ? 2.4 : 7, dt); sum += fx.want[c]; if (fx.want[c] > .04 && !s.spray && mode !== 'done') fx.want[c] = Math.min(1, fx.want[c] + dt * .05); }
     fx.day(t, stage.day);
-    const right = f && f.ok.includes(choice); fx.power = right ? 1.15 : .12;
+    const right = f && f.ok.includes(choice); fx.power = right ? .6 : .12;
     if (mode === 'spray' && s.spray) { usedT += dt; s.charge = Math.max(0, s.charge - dt / 11); if (s.auto) { aimTo.x = s.zone[0] + (s.zone[1] - s.zone[0]) * (.5 + .5 * Math.sin(t * 1.7)); aimTo.y = fx.floor + 8; } if (!right && usedT > 1.1) wrong(); else if (right && sum < .6) { fx.want.fill(0); win(100, f.good); } else if (s.charge <= 0) over('half', 30, T('Empty'), 'You used it all and it is still burning. Aim lower next time, at the base. In real life, leave now.'); }
     hand.x = damp(hand.x, aimTo.x, 10, dt); hand.y = damp(hand.y, aimTo.y, 10, dt);
     s.inX = damp(s.inX, s.wantX, 6, dt); s.w = damp(s.w, mode === 'spray' ? 1 : 0, 5, dt); s.lever = damp(s.lever, s.spray ? 1 : 0, 22, dt); if (!x) x = get('powder');
     rig.position.set(mx - W / 2 + s.inX * W * .5, FL - H / 2, 0); rig.scale.setScalar(U); rig.rotation.set(.06, -.1 + s.px * .3, -s.inX * .3 - s.lever * .03); x.root.position.x = s.spray ? Math.sin(t * 70) * .006 : 0; x.setLever(s.lever); x.setPressure(s.charge); rig.updateMatrixWorld(true);
-    let from, dx, dy; if (s.w > .002) {
-      if (x.aim) { const p = new THREE.Vector3(-x.R - 1.35, x.H * .74, 1.1), [ax, ay] = scr(p); let a = Math.atan2(hand.y - ay, hand.x - ax); if (a < 0) a += TAU; a = clamp(a, Math.PI * .55, Math.PI * 1.45); x.aim(p, new THREE.Vector3(Math.cos(a), Math.sin(a), .12).applyQuaternion(q4.copy(rig.quaternion).invert()), s.w); x.rested = false; const m = x.muzzle(); from = scr(m.at); const to = scr(m.at.clone().add(m.dir)), l = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; dx = (to[0] - from[0]) / l; dy = (to[1] - from[1]) / l; }
-      else { from = scr(x.muzzle().at); const l = Math.hypot(hand.x - from[0], hand.y - from[1]) || 1; dx = (hand.x - from[0]) / l; dy = (hand.y - from[1]) / l; }
+    const agent = x.kind.startsWith('water') ? 1 : x.kind.includes('foam') ? 2 : 0; let from, dx, dy; if (s.w > .002) {
+      if (x.aim) { const p = new THREE.Vector3(-x.R - 1.35, x.H * .74, 1.1), [ax, ay] = scr(p); const [jx, jy] = fx.reach(agent, hand.x - ax, hand.y - ay); let a = Math.atan2(jy, jx); if (a < 0) a += TAU; a = clamp(a, Math.PI * .55, Math.PI * (slim ? 1.16 : 1.45)); x.aim(p, new THREE.Vector3(Math.cos(a), Math.sin(a), .12).applyQuaternion(q4.copy(rig.quaternion).invert()), s.w); x.rested = false; const m = x.muzzle(); from = scr(m.at); const to = scr(m.at.clone().add(m.dir)), l = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1; dx = (to[0] - from[0]) / l; dy = (to[1] - from[1]) / l; }
+      else { from = scr(x.muzzle().at); const [jx, jy] = fx.reach(agent, hand.x - from[0], hand.y - from[1]), l = Math.hypot(jx, jy) || 1; dx = jx / l; dy = jy / l; }
     } else if (x.settle && !x.rested) { x.settle(); x.rested = true; }
     if (s.fall && x.parts.pin) { const p = x.parts.pin, z = s.fall; z.home ||= p.position.clone(); z.t += dt; p.position.x = z.home.x + z.t * 1.6; p.position.y = z.home.y + z.t * 1.4 - z.t * z.t * 9; p.rotation.x = z.t * 7; if (z.t > 1.1) { p.visible = false; p.position.copy(z.home); p.rotation.set(0, 0, 0); s.fall = null; } }
-    const agent = x.kind.startsWith('water') ? 1 : x.kind.includes('foam') ? 2 : 0;
-    if (s.spray && s.w > .5 && from) { // Water and foam fall as they fly, so aim a little higher for them.
-      const lift = agent ? .1 : 0; fx.jet(agent, dt, from[0], from[1], dx, dy + lift, .7 + .4 * s.charge); }
+    if (s.spray && s.w > .5 && from) { const [jx, jy] = fx.reach(agent, hand.x - from[0], hand.y - from[1]); const v = Math.hypot(jx, jy) || 1; fx.jet(agent, dt, from[0], from[1], jx / v, jy / v, v / (1240 * clamp(W / 1200, .55, 1.25)) * (.55 + .45 * Math.min(1, s.charge * 5))); }
     fx.step(dt, FL);
   };
   $('.g-start').onclick = start; kick();
